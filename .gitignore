@@ -1,0 +1,7 @@
+# 依赖与构建中间产物
+node_modules/
+nongxue-site/dist/
+nongxue-site/*.log
+.pages-tmp/
+# REA 抓取证据（含原站资源与截图，仅本地保存，不公开）
+rea-evidence/

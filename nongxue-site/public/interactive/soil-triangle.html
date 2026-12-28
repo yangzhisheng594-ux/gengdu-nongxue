@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>土壤质地三角图 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 14px 16px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 14px; align-items: start; }
+  svg { display: block; width: 100%; height: auto; }
+  .panel { display: flex; flex-direction: column; gap: 10px; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .num { background: #f6f8fb; border: 1px solid #e2e5ea; border-radius: 6px; padding: 6px 8px; text-align: center; }
+  .num .k { display: block; font-size: 11px; color: #7c8597; }
+  .num .v { font-size: 17px; font-weight: 700; color: #1f3159; font-variant-numeric: tabular-nums; }
+  .num .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+  .result { border: 1px solid #e2e5ea; border-radius: 6px; padding: 10px 12px; background: #fbfaf6; }
+  .result .k { font-size: 11px; color: #7c8597; }
+  .result .name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 24px; font-weight: 700; color: #16233f; line-height: 1.3; }
+  .result .desc { margin: 4px 0 0; font-size: 12px; color: #5a6373; line-height: 1.65; }
+  .ctrl { display: grid; grid-template-columns: 46px minmax(0, 1fr) 40px; align-items: center; gap: 6px; font-size: 12.5px; color: #3d4658; }
+  .ctrl output { text-align: right; font-weight: 600; color: #1f3159; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #1f3159; margin: 0; }
+  .hint { margin: 2px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    .wrap { grid-template-columns: 1fr; }
+    .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: center; }
+    .nums { grid-column: 1 / -1; }
+    .result { grid-column: 1 / -1; }
+    .hint { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="tri" viewBox="0 0 360 322" role="img" aria-label="土壤质地三角图"></svg>
+  <div class="panel">
+    <div class="nums">
+      <div class="num"><span class="k"><span class="dot" style="background:#1f3159"></span>砂粒</span><span class="v" id="vSand">40%</span></div>
+      <div class="num"><span class="k"><span class="dot" style="background:#2f7a5a"></span>粉粒</span><span class="v" id="vSilt">30%</span></div>
+      <div class="num"><span class="k"><span class="dot" style="background:#c8751f"></span>黏粒</span><span class="v" id="vClay">30%</span></div>
+    </div>
+    <div class="result">
+      <span class="k">质地类型</span>
+      <div class="name" id="vClass">—</div>
+      <p class="desc" id="vDesc">—</p>
+    </div>
+    <label class="ctrl"><span>砂粒</span><input id="sSand" type="range" min="0" max="100" step="1" value="40"><output id="oSand">40</output></label>
+    <label class="ctrl"><span>黏粒</span><input id="sClay" type="range" min="0" max="100" step="1" value="30"><output id="oClay">30</output></label>
+    <p class="hint">读图法：从落点分别作平行于三条边的线，与对应轴的交点就是该粒级含量。本演示为简化分区（按黏粒、砂粒、粉粒主含量粗分 5 类），用于练习读图，考试分类边界以教材附图为准。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg'
+  var svg = document.getElementById('tri')
+  var A = { x: 180, y: 18 }   // 黏粒 100%
+  var B = { x: 28, y: 282 }   // 砂粒 100%
+  var C = { x: 332, y: 282 }  // 粉粒 100%
+
+  function toSVG(sand, clay) {
+    var silt = 100 - sand - clay
+    return {
+      x: (sand * B.x + clay * A.x + silt * C.x) / 100,
+      y: (sand * B.y + clay * A.y + silt * C.y) / 100
+    }
+  }
+  function el(tag, attrs) {
+    var n = document.createElementNS(NS, tag)
+    for (var k in attrs) n.setAttribute(k, attrs[k])
+    return n
+  }
+  function ptsStr(poly, map) {
+    return poly.map(function (p) { var q = map(p.s, p.c); return q.x.toFixed(1) + ',' + q.y.toFixed(1) }).join(' ')
+  }
+  function clip(poly, f) {
+    var out = []
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length]
+      var fa = f(a), fb = f(b)
+      if (fa >= 0) out.push(a)
+      if ((fa >= 0) !== (fb >= 0)) {
+        var t = fa / (fa - fb)
+        out.push({ s: a.s + (b.s - a.s) * t, c: a.c + (b.c - a.c) * t })
+      }
+    }
+    return out
+  }
+
+  // ===== 静态层：分区、网格、坐标轴、刻度 =====
+  var tri = [{ s: 100, c: 0 }, { s: 0, c: 0 }, { s: 0, c: 100 }]
+  var REGIONS = [
+    { name: '黏土', fill: '#dfcaa8', desc: '黏粒 ≥ 40%：保水保肥力强，通气透水差，耕作时注意排水与整地。',
+      poly: clip(tri, function (p) { return p.c - 40 }) },
+    { name: '黏壤土', fill: '#ead9bc', desc: '黏粒 27%–40%：保肥性较好，通透性中等，是较理想的质地类型。',
+      poly: clip(clip(tri, function (p) { return p.c - 27 }), function (p) { return 40 - p.c }) },
+    { name: '砂土', fill: '#f0e7d0', desc: '黏粒 < 27%、砂粒 ≥ 50%：通气透水好、保水保肥差，宜增施有机肥。',
+      poly: clip(clip(tri, function (p) { return 27 - p.c }), function (p) { return p.s - 50 }) },
+    { name: '粉砂土', fill: '#cfdfe9', desc: '黏粒 < 27%、粉粒 ≥ 50%：粉粒多、易板结，雨后注意排水防冲刷。',
+      poly: clip(clip(clip(tri, function (p) { return 27 - p.c }), function (p) { return 50 - p.s }), function (p) { return 50 - p.s - p.c }) },
+    { name: '壤土', fill: '#cfe0c8', desc: '黏粒 < 27%，砂粒、粉粒较均衡：水气协调，适宜多数作物。',
+      poly: clip(clip(clip(tri, function (p) { return 27 - p.c }), function (p) { return 50 - p.s }), function (p) { return p.s + p.c - 50 }) }
+  ]
+
+  REGIONS.forEach(function (r) {
+    if (r.poly.length < 3) return
+    svg.appendChild(el('polygon', { points: ptsStr(r.poly, toSVG), fill: r.fill, 'fill-opacity': '0.85', stroke: '#fff', 'stroke-width': '1.2' }))
+    var cx = 0, cy = 0, cs = 0, cc = 0
+    r.poly.forEach(function (p) { cs += p.s; cc += p.c })
+    cs /= r.poly.length; cc /= r.poly.length
+    var lp = toSVG(cs, cc)
+    var t = el('text', { x: lp.x.toFixed(1), y: (lp.y + 4).toFixed(1), 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '600', fill: '#3a4256' })
+    t.textContent = r.name
+    svg.appendChild(t)
+  })
+
+  // 网格线（10% 一档）
+  for (var v = 10; v <= 90; v += 10) {
+    var segs = [
+      [toSVG(100 - v, v), toSVG(0, v)],       // 黏粒 = v
+      [toSVG(v, 0), toSVG(v, 100 - v)],       // 砂粒 = v
+      [toSVG(100 - v, 0), toSVG(0, 100 - v)]  // 粉粒 = v
+    ]
+    segs.forEach(function (sg) {
+      svg.appendChild(el('line', {
+        x1: sg[0].x.toFixed(1), y1: sg[0].y.toFixed(1), x2: sg[1].x.toFixed(1), y2: sg[1].y.toFixed(1),
+        stroke: v % 20 === 0 ? 'rgba(60,74,100,0.28)' : 'rgba(60,74,100,0.13)', 'stroke-width': '0.8'
+      }))
+    })
+  }
+
+  // 外框
+  svg.appendChild(el('polygon', {
+    points: [A, B, C].map(function (p) { return p.x + ',' + p.y }).join(' '),
+    fill: 'none', stroke: '#3c4a64', 'stroke-width': '1.6', 'stroke-linejoin': 'round'
+  }))
+
+  // 轴标题
+  function label(x, y, text, anchor, size, color, weight) {
+    var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'middle', 'font-size': size || '11.5', fill: color || '#2c3a55', 'font-weight': weight || '600' })
+    t.textContent = text
+    svg.appendChild(t)
+  }
+  label(180, 12, '黏粒（%）', 'middle')
+  label(30, 304, '砂粒（%）', 'start')
+  label(330, 304, '粉粒（%）', 'end')
+
+  // 刻度数字
+  for (var k = 20; k <= 80; k += 20) {
+    var pc = toSVG(100 - k, k)   // 左边：黏粒 k
+    label(pc.x - 7, pc.y + 3, String(k), 'end', 9, '#8b93a3', '400')
+    var ps = toSVG(k, 0)         // 底边：砂粒 k
+    label(ps.x, ps.y + 13, String(k), 'middle', 9, '#8b93a3', '400')
+    var pt = toSVG(0, 100 - k)   // 右边：粉粒 k
+    label(pt.x + 7, pt.y + 3, String(k), 'start', 9, '#8b93a3', '400')
+  }
+
+  // ===== 动态层 =====
+  var gGuide = el('g', {})
+  var gDot = el('g', {})
+  svg.appendChild(gGuide)
+  svg.appendChild(gDot)
+
+  var guide1 = el('line', { stroke: '#1f3159', 'stroke-width': '1.3', 'stroke-dasharray': '4 3', opacity: '0.85' })
+  var guide2 = el('line', { stroke: '#2f7a5a', 'stroke-width': '1.3', 'stroke-dasharray': '4 3', opacity: '0.85' })
+  var guide3 = el('line', { stroke: '#c8751f', 'stroke-width': '1.3', 'stroke-dasharray': '4 3', opacity: '0.9' })
+  gGuide.appendChild(guide1); gGuide.appendChild(guide2); gGuide.appendChild(guide3)
+  var dot = el('circle', { r: '5.5', fill: '#c8751f', stroke: '#fff', 'stroke-width': '2' })
+  gDot.appendChild(dot)
+
+  var sSand = document.getElementById('sSand')
+  var sClay = document.getElementById('sClay')
+
+  function classify(sand, clay, silt) {
+    if (clay >= 40) return '黏土'
+    if (clay >= 27) return '黏壤土'
+    if (sand >= 50) return '砂土'
+    if (silt >= 50) return '粉砂土'
+    return '壤土'
+  }
+
+  function setLine(line, p, q) {
+    line.setAttribute('x1', p.x.toFixed(1)); line.setAttribute('y1', p.y.toFixed(1))
+    line.setAttribute('x2', q.x.toFixed(1)); line.setAttribute('y2', q.y.toFixed(1))
+  }
+
+  function update() {
+    var sand = Number(sSand.value)
+    var clay = Number(sClay.value)
+    if (sand + clay > 100) {
+      // 超出 100 时优先压缩另一项，保证三项之和恒为 100
+      if (document.activeElement === sClay) { sand = 100 - clay; sSand.value = sand }
+      else { clay = 100 - sand; sClay.value = clay }
+    }
+    var silt = 100 - sand - clay
+    var P = toSVG(sand, clay)
+
+    setLine(guide1, P, toSVG(sand, 0))          // 砂粒 → 底边
+    setLine(guide2, P, toSVG(0, 100 - silt))    // 粉粒 → 右边
+    setLine(guide3, P, toSVG(100 - clay, clay)) // 黏粒 → 左边
+    dot.setAttribute('cx', P.x.toFixed(1)); dot.setAttribute('cy', P.y.toFixed(1))
+
+    document.getElementById('vSand').textContent = sand + '%'
+    document.getElementById('vSilt').textContent = silt + '%'
+    document.getElementById('vClay').textContent = clay + '%'
+    document.getElementById('oSand').textContent = sand
+    document.getElementById('oClay').textContent = clay
+    var cls = classify(sand, clay, silt)
+    document.getElementById('vClass').textContent = cls
+    var r = REGIONS.find(function (x) { return x.name === cls })
+    document.getElementById('vDesc').textContent = r ? r.desc.split('：')[1] : ''
+  }
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  sSand.addEventListener('input', function () { update(); report() })
+  sClay.addEventListener('input', function () { update(); report() })
+  window.addEventListener('resize', report)
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+
+  update()
+  report()
+})()
+</script>
+</body>
+</html>

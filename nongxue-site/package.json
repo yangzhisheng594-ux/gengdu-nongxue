@@ -1,0 +1,22 @@
+{
+  "name": "nongxue-review-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "耕读农学 · 华农农学复习与题库（复刻 Unimathity 的农学本土化站点）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "katex": "^0.16.47",
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
