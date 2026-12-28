@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光响应曲线 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830;
+    font-size: 13.5px;
+    line-height: 1.6;
+    padding: 14px 16px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 16px; align-items: start; }
+  .canvas-box { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 300px; }
+  .panel { display: flex; flex-direction: column; gap: 10px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { background: #f6f8fb; border: 1px solid #e2e5ea; border-radius: 6px; padding: 7px 9px; }
+  .chip .k { display: block; font-size: 11px; color: #7c8597; }
+  .chip .v { font-size: 16px; font-weight: 700; color: #1f3159; }
+  .chip .v small { font-size: 10.5px; font-weight: 400; color: #7c8597; margin-left: 2px; }
+  .chip.hot .v { color: #c8751f; }
+  .ctrl { display: grid; grid-template-columns: 74px minmax(0, 1fr) 46px; align-items: center; gap: 6px; font-size: 12.5px; color: #3d4658; }
+  .ctrl output { text-align: right; font-variant-numeric: tabular-nums; color: #1f3159; font-weight: 600; font-size: 12.5px; }
+  input[type=range] { width: 100%; accent-color: #1f3159; margin: 0; }
+  .hint { margin: 2px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.55; }
+  @media (max-width: 620px) {
+    .wrap { grid-template-columns: 1fr; }
+    canvas { height: 270px; }
+    .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items: center; }
+    .chips { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
+    .hint { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="canvas-box"><canvas id="cv" aria-label="光响应曲线"></canvas></div>
+  <div class="panel">
+    <div class="chips">
+      <div class="chip hot"><span class="k">当前 Pn</span><span class="v" id="vPn">—</span></div>
+      <div class="chip"><span class="k">光补偿点 LCP</span><span class="v" id="vLcp">—</span></div>
+      <div class="chip"><span class="k">光饱和点 Ls</span><span class="v" id="vLs">—</span></div>
+      <div class="chip"><span class="k">最大净光合</span><span class="v" id="vMax">—</span></div>
+    </div>
+    <label class="ctrl"><span>光强 I</span><input id="sI" type="range" min="0" max="2000" step="20" value="800"><output id="oI">800</output></label>
+    <label class="ctrl"><span>P<sub>max</sub></span><input id="sP" type="range" min="10" max="36" step="1" value="20"><output id="oP">20</output></label>
+    <label class="ctrl"><span>量子效率 α</span><input id="sA" type="range" min="0.02" max="0.12" step="0.005" value="0.07"><output id="oA">0.070</output></label>
+    <label class="ctrl"><span>暗呼吸 R<sub>d</sub></span><input id="sR" type="range" min="0.5" max="6" step="0.5" value="2"><output id="oR">2.0</output></label>
+    <p class="hint">非直角双曲线模型：P<sub>n</sub> = (αI+P<sub>max</sub> − √[(αI+P<sub>max</sub>)² − 4θ·αI·P<sub>max</sub>]) / 2θ − R<sub>d</sub>，凸性 θ 取 0.5。光饱和点按 P<sub>n</sub> 达到最大净光合 90% 估计。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var S = { I: 800, alpha: 0.07, Pmax: 20, Rd: 2, theta: 0.5 }
+  var MAXI = 2000
+  var cv = document.getElementById('cv')
+  var ctx = cv.getContext('2d')
+
+  function pn(I) {
+    var a = S.alpha * I + S.Pmax
+    var disc = Math.max(0, a * a - 4 * S.theta * S.alpha * I * S.Pmax)
+    return (a - Math.sqrt(disc)) / (2 * S.theta) - S.Rd
+  }
+  function calcLcp() {
+    for (var i = 0; i <= MAXI; i += 1) if (pn(i) >= 0) return i
+    return null
+  }
+  function calcLs() {
+    var target = (S.Pmax - S.Rd) * 0.9
+    for (var i = 0; i <= MAXI; i += 4) if (pn(i) >= target) return i
+    return null
+  }
+  function fmt(v, d) { return Number(v).toFixed(d === undefined ? 1 : d) }
+
+  function niceStep(range) {
+    var cands = [1, 2, 4, 5, 10]
+    for (var i = 0; i < cands.length; i++) if (range / cands[i] <= 5) return cands[i]
+    return 10
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1
+    var W = cv.clientWidth || 600
+    var H = cv.clientHeight || 300
+    cv.width = Math.round(W * dpr)
+    cv.height = Math.round(H * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, W, H)
+
+    var ml = 46, mr = 14, mt = 16, mb = 34
+    var pw = W - ml - mr, ph = H - mt - mb
+    var ymin = -(Math.ceil(S.Rd) + 1)
+    var ymax = Math.ceil((S.Pmax + 1) / 4) * 4
+    if (ymax - ymin < 12) ymax = ymin + 12
+    var ystep = niceStep(ymax - ymin)
+
+    function X(I) { return ml + (I / MAXI) * pw }
+    function Y(v) { return mt + (1 - (v - ymin) / (ymax - ymin)) * ph }
+
+    var font = '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
+
+    // 横向网格 + y 轴刻度
+    ctx.lineWidth = 1
+    ctx.font = '11px ' + font
+    ctx.fillStyle = '#7c8597'
+    ctx.textAlign = 'right'
+    ctx.textBaseline = 'middle'
+    for (var v = ymin; v <= ymax + 0.001; v += ystep) {
+      var y = Math.round(Y(v)) + 0.5
+      ctx.strokeStyle = v === 0 ? '#b9c2d1' : '#eef1f5'
+      ctx.beginPath(); ctx.moveTo(ml, y); ctx.lineTo(ml + pw, y); ctx.stroke()
+      ctx.fillText(String(v), ml - 6, y)
+    }
+    // 纵向网格 + x 轴刻度
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'top'
+    for (var I = 0; I <= MAXI; I += 400) {
+      var x = Math.round(X(I)) + 0.5
+      ctx.strokeStyle = I === 0 ? '#b9c2d1' : '#eef1f5'
+      ctx.beginPath(); ctx.moveTo(x, mt); ctx.lineTo(x, mt + ph); ctx.stroke()
+      ctx.fillText(String(I), x, mt + ph + 7)
+    }
+    // 坐标轴
+    ctx.strokeStyle = '#7c8597'
+    ctx.lineWidth = 1.2
+    ctx.beginPath(); ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph); ctx.lineTo(ml + pw, mt + ph); ctx.stroke()
+
+    // 轴标题
+    ctx.fillStyle = '#5a6373'
+    ctx.font = '11.5px ' + font
+    ctx.textAlign = 'right'
+    ctx.textBaseline = 'bottom'
+    ctx.fillText('光强 I（μmol·m⁻²·s⁻¹）', ml + pw, H - 2)
+    ctx.save()
+    ctx.translate(11, mt + 2)
+    ctx.rotate(-Math.PI / 2)
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'top'
+    ctx.fillText('净光合速率 Pn（μmol CO₂·m⁻²·s⁻¹）', 0, 0)
+    ctx.restore()
+
+    // 曲线面积
+    var grad = ctx.createLinearGradient(0, Y(ymax), 0, Y(0))
+    grad.addColorStop(0, 'rgba(31,49,89,0.16)')
+    grad.addColorStop(1, 'rgba(31,49,89,0.02)')
+    ctx.beginPath()
+    ctx.moveTo(X(0), Y(0))
+    for (var i2 = 0; i2 <= MAXI; i2 += 20) ctx.lineTo(X(i2), Y(pn(i2)))
+    ctx.lineTo(X(MAXI), Y(0))
+    ctx.closePath()
+    ctx.fillStyle = grad
+    ctx.fill()
+
+    // 曲线
+    ctx.beginPath()
+    ctx.strokeStyle = '#1f3159'
+    ctx.lineWidth = 2.2
+    ctx.lineJoin = 'round'
+    for (var i3 = 0; i3 <= MAXI; i3 += 10) {
+      var px = X(i3), py = Y(pn(i3))
+      if (i3 === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py)
+    }
+    ctx.stroke()
+
+    // 光补偿点
+    var lcp = calcLcp()
+    if (lcp !== null) {
+      var lx = X(lcp)
+      ctx.strokeStyle = '#c8751f'
+      ctx.lineWidth = 1.2
+      ctx.setLineDash([4, 4])
+      ctx.beginPath(); ctx.moveTo(lx, Y(0)); ctx.lineTo(lx, mt + ph); ctx.stroke()
+      ctx.setLineDash([])
+      ctx.fillStyle = '#c8751f'
+      ctx.beginPath(); ctx.arc(lx, Y(0), 3.6, 0, Math.PI * 2); ctx.fill()
+      ctx.font = '11px ' + font
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'bottom'
+      ctx.fillText('光补偿点 ≈ ' + lcp, Math.min(lx + 6, ml + pw - 96), Y(0) - 6)
+    }
+
+    // 光饱和点
+    var ls = calcLs()
+    if (ls !== null) {
+      var sx = X(ls), sy = Y(pn(ls))
+      ctx.strokeStyle = '#2f7a5a'
+      ctx.lineWidth = 1.2
+      ctx.setLineDash([4, 4])
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, mt + ph); ctx.stroke()
+      ctx.setLineDash([])
+      ctx.fillStyle = '#2f7a5a'
+      ctx.beginPath(); ctx.arc(sx, sy, 3.6, 0, Math.PI * 2); ctx.fill()
+      ctx.textAlign = 'right'
+      ctx.textBaseline = 'bottom'
+      ctx.fillText('光饱和点 ≈ ' + ls, Math.min(sx + 40, ml + pw - 4), sy - 8)
+    }
+
+    // 当前光强
+    var cx = X(S.I), cyv = pn(S.I), cy = Y(cyv)
+    ctx.strokeStyle = 'rgba(200,117,31,0.55)'
+    ctx.lineWidth = 1
+    ctx.setLineDash([3, 4])
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, mt + ph); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ml, cy); ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = '#c8751f'
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill()
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    // 读数
+    var vPn = document.getElementById('vPn')
+    vPn.innerHTML = fmt(cyv, 2) + '<small>μmol</small>'
+    document.getElementById('vLcp').textContent = lcp === null ? '—' : lcp + ''
+    document.getElementById('vLs').textContent = ls === null ? '>' + MAXI : ls + ''
+    document.getElementById('vMax').textContent = fmt(S.Pmax - S.Rd, 1) + ''
+  }
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  var sI = document.getElementById('sI'), sP = document.getElementById('sP'), sA = document.getElementById('sA'), sR = document.getElementById('sR')
+  function sync() {
+    S.I = Number(sI.value); S.Pmax = Number(sP.value); S.alpha = Number(sA.value); S.Rd = Number(sR.value)
+    document.getElementById('oI').textContent = S.I
+    document.getElementById('oP').textContent = S.Pmax
+    document.getElementById('oA').textContent = S.alpha.toFixed(3)
+    document.getElementById('oR').textContent = S.Rd.toFixed(1)
+    draw()
+    report()
+  }
+  sI.addEventListener('input', sync)
+  sP.addEventListener('input', sync)
+  sA.addEventListener('input', sync)
+  sR.addEventListener('input', sync)
+  window.addEventListener('resize', function () { draw(); report() })
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+  sync()
+})()
+</script>
+</body>
+</html>

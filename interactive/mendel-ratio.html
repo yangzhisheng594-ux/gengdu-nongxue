@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>孟德尔分离比模拟 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 14px 16px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 18px; align-items: center; }
+  .punnett { display: grid; grid-template-columns: 26px 1fr 1fr; grid-template-rows: 22px 1fr 1fr; gap: 4px; }
+  .punnett div { display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 700; font-size: 13px; }
+  .punnett .hd { color: #7c8597; font-weight: 600; font-size: 12px; }
+  .punnett .cell { height: 42px; border: 1px solid #dfe4ec; }
+  .punnett .cell.dom { background: #e8edf6; color: #1f3159; border-color: #c9d5ea; }
+  .punnett .cell.rec { background: #fdf0e1; color: #b4531f; border-color: #ebcfae; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .chip { background: #f6f8fb; border: 1px solid #e2e5ea; border-radius: 6px; padding: 7px 9px; }
+  .chip .k { display: block; font-size: 11px; color: #7c8597; }
+  .chip .v { font-size: 16px; font-weight: 700; color: #1f3159; }
+  .chip.rec .v { color: #c8751f; }
+  .chip .v small { font-size: 10.5px; font-weight: 400; color: #7c8597; margin-left: 2px; }
+
+  .bars { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 128px; align-items: center; gap: 10px; font-size: 12.5px; }
+  .bar-label { color: #3d4658; }
+  .bar-track { position: relative; height: 22px; border-radius: 4px; background: #f1f3f6; overflow: hidden; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width 0.3s ease; }
+  .bar-fill.dom { background: #1f3159; }
+  .bar-fill.rec { background: #c8751f; }
+  .bar-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed rgba(255,255,255,0.9); }
+  .bar-val { text-align: right; font-variant-numeric: tabular-nums; color: #1f3159; font-weight: 600; }
+  .bar-val small { font-weight: 400; color: #7c8597; }
+
+  .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #3d4658; flex: 1; min-width: 200px; }
+  .ctrl input { flex: 1; accent-color: #1f3159; margin: 0; }
+  .ctrl output { font-weight: 600; color: #1f3159; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+  button { font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 4px; cursor: pointer; border: 1px solid #1f3159; }
+  .btn-main { background: #1f3159; color: #fff; }
+  .btn-main:hover { background: #2b4376; }
+  .btn-ghost { background: #fff; color: #1f3159; border-color: #d5dbe6; }
+  .btn-ghost:hover { border-color: #aab5c8; }
+  .hint { margin: 10px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    .top { grid-template-columns: 1fr; gap: 12px; }
+    .punnett { max-width: 220px; margin: 0 auto; }
+    .chips { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 64px minmax(0, 1fr) 110px; }
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="punnett" aria-label="Aa × Aa 棋盘格">
+      <div class="hd"></div><div class="hd">A</div><div class="hd">a</div>
+      <div class="hd">A</div><div class="cell dom">AA</div><div class="cell dom">Aa</div>
+      <div class="hd">a</div><div class="cell dom">Aa</div><div class="cell rec">aa</div>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="k">本轮显性 A_</span><span class="v" id="cRoundDom">—</span></div>
+      <div class="chip rec"><span class="k">本轮隐性 aa</span><span class="v" id="cRoundRec">—</span></div>
+      <div class="chip"><span class="k">本轮 显:隐</span><span class="v" id="cRoundRatio">—</span></div>
+      <div class="chip"><span class="k">累计 显:隐</span><span class="v" id="cTotalRatio">—</span></div>
+    </div>
+  </div>
+
+  <div class="bars">
+    <div class="bar-row">
+      <span class="bar-label">本轮（N=<span id="lRoundN">200</span>）</span>
+      <div class="bar-track">
+        <div class="bar-fill dom" id="barDom" style="width:75%"></div>
+        <div class="bar-mark" style="left:75%"></div>
+      </div>
+      <span class="bar-val" id="tRound">—</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">累计（<span id="lTotalN">0</span> 株）</span>
+      <div class="bar-track">
+        <div class="bar-fill dom" id="barTotal" style="width:75%"></div>
+        <div class="bar-mark" style="left:75%"></div>
+      </div>
+      <span class="bar-val" id="tTotal">—</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="ctrl"><span>样本量 N</span><input id="sN" type="range" min="10" max="1000" step="10" value="200"><output id="oN">200</output></label>
+    <button class="btn-main" id="btnRun">再模拟一次</button>
+    <button class="btn-ghost" id="btnReset">重置累计</button>
+  </div>
+  <p class="hint">Aa × Aa 自交：每个子代从两个亲本各随机得到 1 个等位基因，基因型 AA : Aa : aa = 1 : 2 : 1，表现型 显性 : 隐性 = 3 : 1。白色虚线是 75% 的理论位置——样本量越大，观测比越贴近它。</p>
+
+<script>
+(function () {
+  var N = 200
+  var round = { dom: 0, rec: 0 }
+  var total = { dom: 0, rec: 0 }
+  var sN = document.getElementById('sN')
+
+  function sample(n) {
+    var dom = 0
+    for (var i = 0; i < n; i++) {
+      // AA(1/4)、Aa(1/2) 表现显性；aa(1/4) 表现隐性
+      if (Math.random() >= 0.25) dom++
+    }
+    return { dom: dom, rec: n - dom }
+  }
+
+  function fmtRatio(a, b) {
+    if (!b) return '—'
+    return (a / b).toFixed(2) + ' : 1'
+  }
+
+  function render() {
+    var rn = round.dom + round.rec
+    var tn = total.dom + total.rec
+    var rp = rn ? Math.round((round.dom / rn) * 1000) / 10 : 0
+    var tp = tn ? Math.round((total.dom / tn) * 1000) / 10 : 0
+
+    document.getElementById('cRoundDom').innerHTML = round.dom + '<small>' + rp + '%</small>'
+    document.getElementById('cRoundRec').innerHTML = round.rec + '<small>' + (rn ? (Math.round((1 - round.dom / rn) * 1000) / 10) : 0) + '%</small>'
+    document.getElementById('cRoundRatio').textContent = fmtRatio(round.dom, round.rec)
+    document.getElementById('cTotalRatio').textContent = fmtRatio(total.dom, total.rec)
+
+    document.getElementById('lRoundN').textContent = rn
+    document.getElementById('lTotalN').textContent = tn
+    document.getElementById('barDom').style.width = rp + '%'
+    document.getElementById('barTotal').style.width = tp + '%'
+    document.getElementById('tRound').innerHTML = round.dom + ' : ' + round.rec + ' <small>(' + rp + '% 显性)</small>'
+    document.getElementById('tTotal').innerHTML = total.dom + ' : ' + total.rec + ' <small>(' + tp + '% 显性)</small>'
+  }
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  sN.addEventListener('input', function () {
+    N = Number(sN.value)
+    document.getElementById('oN').textContent = N
+    document.getElementById('lRoundN').textContent = N
+  })
+
+  document.getElementById('btnRun').addEventListener('click', function () {
+    round = sample(N)
+    total.dom += round.dom
+    total.rec += round.rec
+    render()
+    report()
+  })
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    round = { dom: 0, rec: 0 }
+    total = { dom: 0, rec: 0 }
+    render()
+    report()
+  })
+
+  window.addEventListener('resize', report)
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+
+  // 初始先跑一轮，避免空白
+  round = sample(N)
+  total.dom += round.dom
+  total.rec += round.rec
+  render()
+  report()
+})()
+</script>
+</body>
+</html>
