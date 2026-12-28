@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动物细胞 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 10.5px; padding: 4px 1px; white-space: normal; line-height: 1.35; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"><button class="tab on">动物细胞</button></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <button id="btnCut" class="on">纵剖</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name">动物细胞</span><span class="sp-sub">亚显微结构 · 3D 示意</span></div>
+    <p class="sp-intro">动物细胞没有细胞壁、叶绿体和液泡，由细胞膜、细胞质和细胞核构成。细胞质中有线粒体、内质网、高尔基体、溶酶体、中心体、核糖体等结构。</p>
+    <div class="part-grid" id="partGrid" aria-label="细胞结构"></div>
+    <div class="detail">
+      <span class="k">当前结构</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">点击上方词条或模型上的序号圆点，看各结构的位置与考点。</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">程序化 3D 示意模型：各细胞器的大小与数量按教学示意做夸张处理（真实细胞器比例远小于示意），颜色仅用于区分结构，不代表真实颜色。点击「纵剖 / 完整」可切换细胞膜开合。</p>
+
+<script src="./vendor/three.bundle.js"></script>
+<script>
+(function () {
+  var T = window.THREE
+  var PARTS = [
+    { id: 'membrane', label: '细胞膜', pos: [-0.84, 0.52, 0.02], desc: '最外层，起保护作用并控制物质进出细胞；动物细胞没有细胞壁，细胞膜外没有支持结构。' },
+    { id: 'nucleus', label: '细胞核', pos: [-0.28, 0.14, 0.3], desc: '遗传信息库，是细胞代谢和遗传的控制中心；由核膜、核仁和染色质等组成。' },
+    { id: 'mito', label: '线粒体', pos: [0.36, 0.44, 0.2], desc: '有氧呼吸的主要场所，是细胞的“动力车间”；具双层膜，内膜向内折叠形成嵴。' },
+    { id: 'er', label: '内质网', pos: [-0.56, 0.56, 0.14], desc: '由膜折叠连接而成的网状结构，是蛋白质等大分子物质的合成、加工场所和运输通道（粗面内质网上附着核糖体）。' },
+    { id: 'golgi', label: '高尔基体', pos: [0.68, -0.48, 0.2], desc: '由扁平囊和小囊泡组成，对来自内质网的蛋白质进行加工、分类和包装，是细胞的“发送站”。' },
+    { id: 'lyso', label: '溶酶体', pos: [0.7, 0.26, 0.15], desc: '内含多种水解酶的囊泡，能分解衰老、损伤的细胞器并吞噬杀灭侵入的病菌，是细胞的“消化车间”。' },
+    { id: 'centro', label: '中心体', pos: [0.56, 0.6, -0.06], desc: '由相互垂直的两个中心粒及周围物质组成，见于动物细胞和某些低等植物细胞，与细胞的有丝分裂有关。' },
+    { id: 'ribo', label: '核糖体', pos: [-0.52, -0.48, 0.28], desc: '游离在细胞质或附着在内质网上的微小颗粒，是蛋白质合成的场所。' }
+  ]
+  var state = { activePart: null, dragging: false, auto: true, cut: true, curY: 0, tgtY: 0, baseY: -0.35, curX: 0, tgtX: 0, baseX: 0 }
+  var SCALE = 0.94
+
+  var viewport = document.getElementById('viewport')
+  var canvas = document.getElementById('cv')
+  var dotsEl = document.getElementById('dots')
+  var loadingEl = document.getElementById('loading')
+  var partGrid = document.getElementById('partGrid')
+  var dName = document.getElementById('dName')
+  var dDesc = document.getElementById('dDesc')
+  var btnCut = document.getElementById('btnCut')
+  var btnAuto = document.getElementById('btnAuto')
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  var renderer, scene, camera, pivot, pmrem
+  try {
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.toneMapping = T.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
+    renderer.outputColorSpace = T.SRGBColorSpace
+    scene = new T.Scene()
+    pmrem = new T.PMREMGenerator(renderer)
+    scene.environment = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture
+    var keyL = new T.DirectionalLight(0xffffff, 1.8); keyL.position.set(2.2, 3.0, 4.4); scene.add(keyL)
+    var fill = new T.DirectionalLight(0xdfe9ff, 0.8); fill.position.set(-3, -1.2, 2.4); scene.add(fill)
+    var top = new T.DirectionalLight(0xffffff, 0.55); top.position.set(0, 4, -2); scene.add(top)
+    camera = new T.PerspectiveCamera(30, 2, 0.01, 50)
+    camera.position.set(0, 0, 3.7)
+    camera.lookAt(0, 0, 0)
+    pivot = new T.Group()
+    scene.add(pivot)
+    state.curY = state.tgtY = state.baseY
+  } catch (e) {
+    loadingEl.textContent = '当前环境不支持 WebGL，无法显示 3D 模型'
+    renderer = null
+  }
+
+  function resize() {
+    if (!renderer) return
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    if (!w || !h) return
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+
+  function std(color, rough, opts) {
+    var o = { color: color, roughness: rough == null ? 0.62 : rough, metalness: 0.02, envMapIntensity: 0.75 }
+    for (var k in (opts || {})) o[k] = opts[k]
+    return new T.MeshStandardMaterial(o)
+  }
+
+  // —— 程序化建模 ——
+  var model = null
+  function buildCell() {
+    var g = new T.Group()
+    // 细胞膜（半透明）：后半球常显，前半球用于「完整」模式切换
+    var memBack = new T.Mesh(new T.SphereGeometry(1, 48, 32, Math.PI, Math.PI), std(0x8fbde6, 0.22, { transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.1 }))
+    var memFront = new T.Mesh(new T.SphereGeometry(1, 48, 32, 0, Math.PI), std(0x8fbde6, 0.22, { transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.1 }))
+    memFront.name = 'memFront'
+    var rim = new T.Mesh(new T.RingGeometry(0.955, 1.0, 72), std(0x9cc8ec, 0.3, { side: T.DoubleSide }))
+    rim.position.z = 0.002
+    rim.name = 'rim'
+    // 细胞质淡底（剖切面）
+    var cyto = new T.Mesh(new T.CircleGeometry(0.955, 72), std(0xf3f7fb, 0.95, { side: T.DoubleSide }))
+    cyto.position.z = -0.02
+    cyto.name = 'cyto'
+
+    var core = new T.Group()
+    // 细胞核
+    var nucleus = new T.Mesh(new T.SphereGeometry(0.36, 40, 28), std(0x8374bd, 0.48))
+    nucleus.position.set(-0.14, 0.05, -0.05)
+    var nucShine = new T.Mesh(new T.SphereGeometry(0.15, 24, 18), std(0x4f408c, 0.4))
+    nucShine.position.set(-0.05, 0.12, 0.17)
+    // 内质网（环绕细胞核的扁环带）
+    var erMat = std(0xc9a26b, 0.7)
+    var erGroup = new T.Group()
+    erGroup.position.copy(nucleus.position)
+    var erDefs = [
+      { r: 0.56, tube: 0.05, arc: 4.4, rx: 1.1, ry: 0.3, rz: 0.2 },
+      { r: 0.68, tube: 0.048, arc: 4.0, rx: 1.35, ry: 1.0, rz: 0.5 },
+      { r: 0.8, tube: 0.045, arc: 3.4, rx: 0.9, ry: 2.2, rz: 1.2 },
+      { r: 0.62, tube: 0.04, arc: 3.0, rx: 1.8, ry: 1.6, rz: -0.4 }
+    ]
+    erDefs.forEach(function (d) {
+      var m = new T.Mesh(new T.TorusGeometry(d.r, d.tube, 12, 60, d.arc), erMat)
+      m.rotation.set(d.rx, d.ry, d.rz)
+      erGroup.add(m)
+    })
+    // 高尔基体（扁平囊堆叠）
+    var golgi = new T.Group()
+    golgi.position.set(0.62, -0.44, 0.06)
+    golgi.rotation.set(0.35, -0.35, 0.55)
+    var gMat = std(0xd99a4e, 0.55)
+    ;[[0.3, 0.045], [0.25, 0.05], [0.2, 0.045], [0.15, 0.04]].forEach(function (d, i) {
+      var m = new T.Mesh(new T.TorusGeometry(d[0], d[1], 10, 44, 3.3), gMat)
+      m.scale.set(1, 1, 0.55)
+      m.position.set(0.02 * i, -0.055 * i, 0)
+      golgi.add(m)
+    })
+    var ves = new T.Mesh(new T.SphereGeometry(0.05, 16, 12), gMat); ves.position.set(0.3, 0.12, 0.05)
+    var ves2 = new T.Mesh(new T.SphereGeometry(0.042, 16, 12), gMat); ves2.position.set(-0.26, 0.14, 0.05)
+    golgi.add(ves, ves2)
+    // 线粒体
+    var mitoMat = std(0xd9694f, 0.5)
+    var mitoDefs = [
+      [[0.34, 0.4, 0.16], [0.5, 0.2, 0.7], 1.0],
+      [[-0.5, -0.44, 0.16], [-0.3, 0.5, -1.0], 0.95],
+      [[0.1, -0.58, -0.12], [1.1, 0.2, 0.3], 0.9],
+      [[-0.42, 0.5, -0.2], [0.2, 0.3, 1.1], 0.85],
+      [[0.55, 0.02, -0.4], [0.6, 1.0, 0.2], 0.85]
+    ]
+    mitoDefs.forEach(function (d) {
+      var m = new T.Mesh(new T.CapsuleGeometry(0.075, 0.15, 6, 16), mitoMat)
+      m.position.set(d[0][0], d[0][1], d[0][2])
+      m.rotation.set(d[1][0], d[1][1], d[1][2])
+      m.scale.setScalar(d[2])
+      core.add(m)
+    })
+    // 溶酶体
+    var lysoMat = std(0x915cb0, 0.42)
+    ;[[0.66, 0.24, 0.1, 0.085], [-0.62, 0.06, 0.16, 0.075], [0.24, -0.62, 0.16, 0.07], [0.1, 0.7, -0.2, 0.07]].forEach(function (d) {
+      var m = new T.Mesh(new T.SphereGeometry(d[3], 20, 14), lysoMat)
+      m.position.set(d[0], d[1], d[2])
+      core.add(m)
+    })
+    // 中心体（两个互相垂直的中心粒）
+    var cent = new T.Group()
+    cent.position.set(0.5, 0.58, -0.12)
+    var cMat = std(0x86b26c, 0.45)
+    var c1 = new T.Mesh(new T.CylinderGeometry(0.034, 0.034, 0.17, 12, 1, true), cMat); c1.rotation.z = 0.4
+    var c2 = new T.Mesh(new T.CylinderGeometry(0.034, 0.034, 0.17, 12, 1, true), cMat); c2.rotation.x = 1.57; c2.position.set(0.1, -0.08, 0.02)
+    cent.add(c1, c2)
+    // 核糖体（附着在内质网附近的小颗粒）
+    var riboMat = std(0x44557a, 0.5)
+    var seed = 7
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+    for (var i = 0; i < 46; i++) {
+      var th = rnd() * Math.PI * 2, rr = 0.5 + rnd() * 0.34, ph = (rnd() - 0.5) * 1.6
+      var m = new T.Mesh(new T.SphereGeometry(0.024, 10, 8), riboMat)
+      m.position.set(nucleus.position.x + Math.cos(th) * Math.cos(ph) * rr, nucleus.position.y + Math.sin(ph) * rr, nucleus.position.z + Math.sin(th) * Math.cos(ph) * rr * 0.6)
+      core.add(m)
+    }
+    core.add(nucleus, nucShine, erGroup, golgi, cent)
+    g.add(cyto, rim, memBack, memFront, core)
+    g.scale.setScalar(SCALE)
+    g.userData = { memFront: memFront, rim: rim, cyto: cyto }
+    return g
+  }
+
+  function applyCut() {
+    if (!model) return
+    var u = model.userData
+    u.memFront.visible = !state.cut
+    u.rim.visible = state.cut
+    u.cyto.visible = state.cut
+  }
+
+  PARTS.forEach(function (p) {
+    p._pos = new T.Vector3(p.pos[0] * SCALE, p.pos[1] * SCALE, p.pos[2] * SCALE)
+  })
+
+  function makeDots() {
+    dotsEl.innerHTML = ''
+    PARTS.forEach(function (p, i) {
+      var el = document.createElement('div')
+      el.className = 'dot' + (state.activePart === p.id ? ' on' : '')
+      el.dataset.id = p.id
+      el.innerHTML = (i + 1) + '<span class="dot-tag">' + p.label + '</span>'
+      el.addEventListener('click', function (ev) { ev.stopPropagation(); selectPart(p.id) })
+      dotsEl.appendChild(el)
+      p._el = el
+    })
+  }
+
+  function selectPart(id) {
+    state.activePart = (state.activePart === id) ? null : id
+    var part = PARTS.filter(function (p) { return p.id === state.activePart })[0]
+    PARTS.forEach(function (p) { if (p._el) p._el.classList.toggle('on', p.id === state.activePart) })
+    Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
+    if (part) { dName.textContent = part.label; dDesc.textContent = part.desc }
+    else { dName.textContent = '—'; dDesc.textContent = '点击上方词条或模型上的序号圆点，看各结构的位置与考点。' }
+  }
+
+  function renderPanel() {
+    partGrid.innerHTML = ''
+    PARTS.forEach(function (p, i) {
+      var b = document.createElement('button')
+      b.className = 'part' + (state.activePart === p.id ? ' on' : '')
+      b.dataset.id = p.id
+      b.title = p.label
+      b.textContent = (i + 1) + ' ' + p.label
+      b.addEventListener('click', function () { selectPart(p.id) })
+      partGrid.appendChild(b)
+    })
+  }
+
+  // —— 交互 ——
+  var start = null
+  viewport.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.dragging = true
+    start = { x: e.clientX, y: e.clientY, yaw: state.tgtY, pitch: state.tgtX }
+    try { viewport.setPointerCapture(e.pointerId) } catch (err) {}
+  })
+  viewport.addEventListener('pointermove', function (e) {
+    if (!state.dragging || !start) return
+    var dx = e.clientX - start.x, dy = e.clientY - start.y
+    state.tgtY = Math.max(-1.35, Math.min(1.35, start.yaw + dx * 0.011))
+    state.tgtX = Math.max(-1.0, Math.min(1.0, start.pitch + dy * 0.009))
+  })
+  function endDrag() { state.dragging = false; start = null }
+  viewport.addEventListener('pointerup', endDrag)
+  viewport.addEventListener('pointercancel', endDrag)
+  viewport.addEventListener('dblclick', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.tgtY = state.baseY; state.tgtX = state.baseX
+  })
+  btnCut.addEventListener('click', function () {
+    state.cut = !state.cut
+    btnCut.classList.toggle('on', state.cut)
+    btnCut.textContent = state.cut ? '纵剖' : '完整'
+    applyCut()
+  })
+  btnAuto.addEventListener('click', function () {
+    state.auto = !state.auto
+    btnAuto.classList.toggle('on', state.auto)
+  })
+
+  window.addEventListener('resize', function () { resize(); report() })
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+  window.addEventListener('beforeunload', function () { try { renderer && renderer.dispose() } catch (e) {} })
+
+  function tick() {
+    if (!renderer) return
+    requestAnimationFrame(tick)
+    if (document.hidden) return
+    var now = performance.now() / 1000
+    if (state.auto && !state.dragging) {
+      state.tgtY = state.baseY + Math.sin(now * 0.75) * 0.42
+    }
+    var k = 0.12
+    state.curY += (state.tgtY - state.curY) * k
+    state.curX += (state.tgtX - state.curX) * k
+    pivot.rotation.y = state.curY
+    pivot.rotation.x = state.curX
+    pivot.updateMatrixWorld(true)
+    renderer.render(scene, camera)
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    PARTS.forEach(function (p) {
+      if (!p._el) return
+      var v = p._pos.clone().applyMatrix4(pivot.matrixWorld).project(camera)
+      var vis = v.z < 1 && v.z > -1
+      p._el.style.display = vis ? '' : 'none'
+      if (vis) {
+        var x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
+        p._el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'
+      }
+    })
+  }
+
+  renderPanel()
+  makeDots()
+  resize()
+  if (renderer) {
+    model = buildCell()
+    applyCut()
+    pivot.add(model)
+    tick()
+    loadingEl.style.display = 'none'
+  }
+  setTimeout(report, 60)
+  report()
+})()
+</script>
+</body>
+</html>

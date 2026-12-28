@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见养殖鱼类辨识 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .modes { display: flex; gap: 6px; }
+  .mode {
+    font-family: inherit; font-size: 12.5px; padding: 5px 14px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .mode.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .note { font-size: 11.5px; color: #7c8597; }
+
+  /* 浏览 */
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .card { border: 1px solid #e2e5ea; border-radius: 6px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .thumb { width: 100%; height: 92px; background: #f1f4f8; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.contain img { object-fit: contain; background: #f7f9fb; }
+  .c-body { padding: 6px 8px 7px; }
+  .c-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 15px; font-weight: 700; color: #16233f; line-height: 1.3; }
+  .c-name small { font-family: -apple-system, "Microsoft YaHei", sans-serif; font-weight: 400; font-size: 10.5px; color: #7c8597; margin-left: 4px; }
+  .c-trait { margin-top: 2px; font-size: 11.5px; color: #4a5364; line-height: 1.55; }
+
+  /* 自测 */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+  .qphoto { position: relative; border: 1px solid #dfe4ec; border-radius: 8px; background: #f4f7fa; height: 232px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .qphoto img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .q-side { display: flex; flex-direction: column; gap: 9px; }
+  .q-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #7c8597; }
+  .q-meta b { color: #1f3159; font-size: 13px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt {
+    font-family: inherit; font-size: 14px; padding: 9px 4px; border-radius: 5px; cursor: pointer; text-align: center;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.4;
+  }
+  .opt:hover:not(:disabled) { border-color: #8ea0bd; background: #f7f9fc; }
+  .opt:disabled { cursor: default; }
+  .opt.right { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .opt.wrong { background: #fdf0e1; border-color: #c8751f; color: #b4531f; }
+  .opt.dim { opacity: .45; }
+  .feedback { min-height: 88px; border: 1px solid #e2e5ea; border-radius: 6px; padding: 8px 10px; background: #fbfaf6; font-size: 12.5px; line-height: 1.65; color: #4a5364; }
+  .feedback b { color: #1f3159; }
+  .feedback.bad b { color: #b4531f; }
+  .q-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .score { font-size: 12.5px; color: #3d4658; }
+  .score b { color: #c8751f; font-size: 15px; font-variant-numeric: tabular-nums; }
+  button.next {
+    font-family: inherit; font-size: 13px; padding: 7px 18px; border-radius: 4px; cursor: pointer;
+    background: #1f3159; border: 1px solid #1f3159; color: #fff;
+  }
+  button.next:disabled { opacity: .4; cursor: default; }
+  button.ghost {
+    font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 4px; cursor: pointer;
+    background: #fff; border: 1px solid #d5dbe6; color: #1f3159;
+  }
+  .result { border: 1px solid #e2e5ea; border-radius: 8px; padding: 20px 22px; background: #fbfaf6; text-align: center; }
+  .result .big { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 34px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .result .big small { font-size: 15px; color: #7c8597; font-weight: 400; }
+  .result p { margin: 8px 0 14px; font-size: 13px; color: #4a5364; }
+  .result .wrongs { text-align: left; display: inline-block; margin: 0 0 14px; padding: 0; list-style: none; font-size: 12.5px; color: #3d4658; line-height: 1.8; }
+  .result .wrongs b { color: #b4531f; }
+  .hidden { display: none !important; }
+  .hint { margin: 8px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 560px; overflow-y: auto; padding-right: 2px; }
+    .thumb { height: 78px; }
+    .c-name { font-size: 14px; }
+    .quiz { grid-template-columns: 1fr; gap: 10px; }
+    .qphoto { height: 190px; }
+    .feedback { min-height: 70px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="modes">
+    <button class="mode on" id="mBrowse">图鉴浏览</button>
+    <button class="mode" id="mQuiz">看图自测</button>
+  </div>
+  <span class="note">华中常见淡水养殖鱼类 10 种 · 照片来自鱼类图鉴实拍</span>
+</div>
+
+<section id="browse">
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="quiz" class="hidden">
+  <div id="quizMain">
+    <div class="quiz">
+      <div class="qphoto"><img id="qImg" alt="待辨认的鱼"></div>
+      <div class="q-side">
+        <div class="q-meta"><b id="qIdx">第 1 / 10 题</b><span>看照片选鱼名</span></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="feedback" id="qFb">选一个你认为正确的名字。答完会给出识别要点。</div>
+        <div class="q-actions">
+          <span class="score">得分 <b id="qScore">0</b></span>
+          <button class="next" id="qNext" disabled>下一题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="quizResult" class="result hidden"></div>
+</section>
+<p class="hint">辨识顺序建议：先看体型与口位（口大/口小、须、下颌是否突出），再看鳍（背鳍是否分硬棘与软条、有无脂鳍、尾鳍形态），最后看鳞片、体侧斑纹与侧线。</p>
+
+<script>
+(function () {
+  var FISH = [
+    { key: 'caoyu', name: '草鱼', family: '鲤科', trait: '体长筒形、草食性；吻短无须，鳞片大，尾鳍叉形。与青鱼区别在体色偏青黄、无须。' },
+    { key: 'qingyu', name: '青鱼', family: '鲤科', trait: '体青黑色、近筒形；主食螺蚌等底栖动物，口端位、无须，背鳍短。' },
+    { key: 'lianyu', name: '鲢', family: '鲤科', trait: '体侧扁、银白色；头小、眼位低（眼下位），鳃耙特化、滤食浮游植物。' },
+    { key: 'yongyu', name: '鳙', family: '鲤科', trait: '俗称花鲢、胖头鱼；头大（约占体长 1/3）、眼位低，体侧有暗色斑块，主食浮游动物。' },
+    { key: 'liyu', name: '鲤', family: '鲤科', trait: '体侧扁而高、尾柄短；口端位、须 2 对，鳞片大，背鳍基部较长。' },
+    { key: 'jiyu', name: '鲫', family: '鲤科', trait: '体侧扁、背部隆起，无须；背鳍长、尾鳍叉形；耐低氧、杂食性。' },
+    { key: 'guiyu', name: '鳜', family: '鳜科', trait: '体侧扁、背部隆起，体侧有不规则暗色斑块；口大、下颌突出，背鳍硬棘发达，肉食性。' },
+    { key: 'luyu', name: '加州鲈', family: '太阳鱼科', trait: '口大、下颌稍突出；背鳍基部相连、中间凹刻，前部硬棘后部软条；肉食性。' },
+    { key: 'huangsang', name: '黄颡鱼', family: '鲿科', trait: '皮肤裸露无鳞，体黄褐色具暗斑；口角须 4 对，背鳍与胸鳍各具硬刺。' },
+    { key: 'luofei', name: '尼罗罗非鱼', family: '慈鲷科', trait: '形似鲫但尾鳍有规则黑色纵纹，背鳍长而具硬棘，侧线中断；不耐低温。' }
+  ]
+  var IMG = function (key) { return './assets/fish/' + key + '.jpg' }
+  var grid = document.getElementById('grid')
+  var browse = document.getElementById('browse')
+  var quiz = document.getElementById('quiz')
+  var mBrowse = document.getElementById('mBrowse')
+  var mQuiz = document.getElementById('mQuiz')
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  FISH.forEach(function (f) {
+    var card = document.createElement('div')
+    card.className = 'card'
+    card.innerHTML =
+      '<div class="thumb"><img loading="lazy" src="' + IMG(f.key) + '" alt="' + f.name + '"></div>' +
+      '<div class="c-body"><div class="c-name">' + f.name + '<small>' + f.family + '</small></div>' +
+      '<div class="c-trait">' + f.trait + '</div></div>'
+    grid.appendChild(card)
+  })
+
+  // —— 自测 ——
+  var order = [], qi = 0, score = 0, answered = false, wrongs = []
+  var qMain = document.getElementById('quizMain')
+  var qResult = document.getElementById('quizResult')
+  var qImg = document.getElementById('qImg')
+  var qIdx = document.getElementById('qIdx')
+  var qOpts = document.getElementById('qOpts')
+  var qFb = document.getElementById('qFb')
+  var qScore = document.getElementById('qScore')
+  var qNext = document.getElementById('qNext')
+
+  function shuffle(a) {
+    var arr = a.slice()
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+    }
+    return arr
+  }
+
+  function startQuiz() {
+    order = shuffle(FISH)
+    qi = 0; score = 0; wrongs = []
+    qMain.classList.remove('hidden'); qResult.classList.add('hidden')
+    showQuestion()
+  }
+
+  function showQuestion() {
+    answered = false
+    var f = order[qi]
+    qImg.src = IMG(f.key)
+    qImg.alt = '第 ' + (qi + 1) + ' 题待辨认的鱼'
+    qIdx.textContent = '第 ' + (qi + 1) + ' / ' + order.length + ' 题'
+    qScore.textContent = score
+    qFb.className = 'feedback'
+    qFb.innerHTML = '选一个你认为正确的名字。答完会给出识别要点。'
+    qNext.disabled = true
+    qNext.textContent = qi === order.length - 1 ? '看成绩' : '下一题'
+    // 选项：正确 + 3 个随机干扰项
+    var others = shuffle(FISH.filter(function (x) { return x.key !== f.key })).slice(0, 3)
+    var opts = shuffle(others.concat([f]))
+    qOpts.innerHTML = ''
+    opts.forEach(function (o) {
+      var b = document.createElement('button')
+      b.className = 'opt'
+      b.textContent = o.name
+      b.addEventListener('click', function () { answer(o, f, b) })
+      qOpts.appendChild(b)
+    })
+    report()
+  }
+
+  function answer(chosen, correct, btn) {
+    if (answered) return
+    answered = true
+    var ok = chosen.key === correct.key
+    Array.prototype.forEach.call(qOpts.children, function (b) {
+      b.disabled = true
+      if (b.textContent === correct.name) b.classList.add('right')
+      else if (b === btn && !ok) b.classList.add('wrong')
+      else b.classList.add('dim')
+    })
+    if (ok) {
+      score++
+      qFb.innerHTML = '<b>✓ 正确：' + correct.name + '</b>（' + correct.family + '）<br>' + correct.trait
+    } else {
+      wrongs.push({ correct: correct, chosen: chosen })
+      qFb.className = 'feedback bad'
+      qFb.innerHTML = '<b>✗ 你选了 ' + chosen.name + '，正确答案是 ' + correct.name + '</b>（' + correct.family + '）<br>' + correct.trait
+    }
+    qScore.textContent = score
+    qNext.disabled = false
+    report()
+  }
+
+  qNext.addEventListener('click', function () {
+    if (qi < order.length - 1) { qi++; showQuestion() }
+    else showResult()
+  })
+
+  function showResult() {
+    qMain.classList.add('hidden')
+    qResult.classList.remove('hidden')
+    var total = order.length
+    var level = score === total ? '全部认对，可以上塘口了。' : score >= 8 ? '掌握不错，把错的两种再看一眼识别要点。' : score >= 6 ? '及格线附近，建议回到「图鉴浏览」按体型→口位→鳍→鳞片顺序再过一遍。' : '先回「图鉴浏览」把 10 种鱼的关键特征读熟，再来测一次。'
+    var wrongHtml = ''
+    if (wrongs.length) {
+      wrongHtml = '<ul class="wrongs">' + wrongs.map(function (w) {
+        return '<li><b>' + w.correct.name + '</b>（' + w.correct.family + '）：' + w.correct.trait + '</li>'
+      }).join('') + '</ul>'
+    }
+    qResult.innerHTML =
+      '<div class="big">' + score + ' <small>/ ' + total + '</small></div>' +
+      '<p>' + level + '</p>' + wrongHtml +
+      '<div><button class="next" id="qAgain">再测一次</button> <button class="ghost" id="qBackBrowse">回图鉴浏览</button></div>'
+    document.getElementById('qAgain').addEventListener('click', startQuiz)
+    document.getElementById('qBackBrowse').addEventListener('click', function () { setMode('browse') })
+    report()
+  }
+
+  function setMode(m) {
+    if (m === 'quiz') {
+      browse.classList.add('hidden'); quiz.classList.remove('hidden')
+      mBrowse.classList.remove('on'); mQuiz.classList.add('on')
+      startQuiz()
+    } else {
+      browse.classList.remove('hidden'); quiz.classList.add('hidden')
+      mBrowse.classList.add('on'); mQuiz.classList.remove('on')
+      report()
+    }
+  }
+  mBrowse.addEventListener('click', function () { setMode('browse') })
+  mQuiz.addEventListener('click', function () { setMode('quiz') })
+
+  window.addEventListener('resize', report)
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+  setTimeout(report, 80)
+  report()
+})()
+</script>
+</body>
+</html>
