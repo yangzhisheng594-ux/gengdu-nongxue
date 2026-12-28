@@ -42,10 +42,16 @@ const libraries = [
 ]
 
 const demos = [
+  { to: '/knowledge?course=model-atlas&section=fish-1-1', tag: '农科模型馆 1.1', name: '鱼类外部形态 3D 模型', desc: '旋转、切视角、点标注：鲤、加州鲈、斑点叉尾鮰、虹鳟四种鱼的外部形态。' },
+  { to: '/knowledge?course=model-atlas&section=fish-1-2', tag: '农科模型馆 1.2', name: '常见养殖鱼类图鉴', desc: '10 种华中常见养殖鱼的照片图鉴，看完直接进入看图自测。' },
+  { to: '/knowledge?course=model-atlas&section=seed-2-1', tag: '农科模型馆 2.1', name: '种子结构 3D 模型', desc: '大豆与玉米籽粒纵剖模型，切换剖开/完整，点选种皮、子叶、胚乳、胚。' },
+  { to: '/knowledge?course=model-atlas&section=cell-2-2', tag: '农科模型馆 2.2', name: '动物细胞 3D 模型', desc: '细胞膜可开合，点选细胞核、线粒体、内质网、高尔基体等 8 种结构。' },
+  { to: '/knowledge?course=model-atlas&section=sheep-3-1', tag: '农科模型馆 3.1', name: '绵羊外貌与体尺 3D 模型', desc: '点选 10 个外貌部位，一键切换体高、体长、胸围测量示意线。' },
   { to: '/knowledge?course=plant-physiology&section=pp-2-1', tag: '植物生理学 2.1', name: '光响应曲线', desc: '拖动光强，观察净光合速率、光补偿点与光饱和点如何变化。' },
   { to: '/knowledge?course=genetics&section=gen-1-1', tag: '遗传学 1.1', name: '孟德尔分离比模拟', desc: '设定杂合子自交代数与样本量，看 3:1 如何在随机中逼近。' },
   { to: '/knowledge?course=soil-fertilizer&section=soil-1-1', tag: '土壤肥料学 1.1', name: '土壤质地三角图', desc: '输入砂粒、粉粒、黏粒含量，自动落点并读出质地类型。' }
 ]
+const demoCount = demos.length
 
 function groupCourses(g) {
   return COURSES.knowledge.filter((c) => c.group === g)
@@ -75,7 +81,7 @@ function firstSection(course) {
             <RouterLink to="/knowledge" class="btn-dark hero-btn">进入知识库</RouterLink>
             <RouterLink to="/ai" class="btn-ghost hero-btn">AI 伴学 →</RouterLink>
           </div>
-          <p class="hero-meta">{{ stats.courses }} 门课程 · {{ stats.sections }} 节讲义 · 3 个交互演示 · 离线可用</p>
+          <p class="hero-meta">{{ stats.courses }} 门课程 · {{ stats.sections }} 节讲义 · {{ demoCount }} 个交互演示 · 离线可用</p>
         </div>
 
         <div class="hero-books" aria-hidden="true">
@@ -108,7 +114,7 @@ function firstSection(course) {
           <div class="stat-label">节题型专题</div>
         </div>
         <div class="stat">
-          <div class="stat-num serif">3</div>
+          <div class="stat-num serif">{{ demoCount }}</div>
           <div class="stat-label">个交互演示</div>
         </div>
       </div>
@@ -140,7 +146,7 @@ function firstSection(course) {
       <div class="page-frame">
         <div class="band-head">
           <div class="eyebrow">课程总览</div>
-          <h2 class="band-title serif">八本书，一条华农农学的复习主线</h2>
+          <h2 class="band-title serif">九本书，一条华农农学的复习主线</h2>
         </div>
         <div v-for="g in GROUPS" :key="g" class="group-block">
           <div class="group-head">
@@ -499,8 +505,8 @@ function firstSection(course) {
 /* 交互演示 */
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
 }
 .demo-card {
   display: flex;
@@ -617,9 +623,11 @@ function firstSection(course) {
   .course-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .lib-grid,
-  .demo-grid {
+  .lib-grid {
     grid-template-columns: 1fr;
+  }
+  .demo-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 @media (max-width: 760px) {

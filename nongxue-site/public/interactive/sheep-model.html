@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绵羊外貌与体尺 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+    transform: translate(-50%, -50%);
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"><button class="tab on">绵羊 · 外貌部位</button></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <button id="btnRuler">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name">绵羊</span><span class="sp-sub">外貌部位与体尺 · 3D 示意</span></div>
+    <p class="sp-intro">家畜外貌鉴定按部位观察：头、颈、鬐甲、背、腰、尻、胸、腹、四肢和尾。体尺测量常用体高、体长、胸围三项，用来估算体重与评估发育。</p>
+    <div class="part-grid" id="partGrid" aria-label="外貌部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">点击上方词条或模型上的序号圆点，看各部位的位置与考点。</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">程序化 3D 示意模型（体形与毛色为示意，不代表特定品种）。点击「体尺测量」显示体高、体长、胸围三条测量示意线：体高＝鬐甲最高点到地面；体长＝肩端前缘到坐骨结节后缘；胸围＝肩胛后缘绕胸部一周。</p>
+
+<script src="./vendor/three.bundle.js"></script>
+<script>
+(function () {
+  var T = window.THREE
+  var SCALE = 0.95
+  var PARTS = [
+    { id: 'head', label: '头', pos: [-1.02, 0.32, 0.1], desc: '观察头的大小、额宽、嘴形与眼耳状态；头颈结合要紧凑。' },
+    { id: 'neck', label: '颈', pos: [-0.68, 0.4, 0.2], desc: '连接头与躯干；颈的长短、粗细与肉的厚薄随品种和用途而异，肉用羊颈短而厚。' },
+    { id: 'withers', label: '鬐甲', pos: [-0.27, 0.62, 0.2], desc: '颈与背交界处的最高点，是测量体高的骨性标志；要求宽而平。' },
+    { id: 'back', label: '背', pos: [0.18, 0.64, 0.18], desc: '鬐甲到腰之间的部分；要求宽、平、直，背膘厚说明肉用性能好。' },
+    { id: 'loin', label: '腰', pos: [0.55, 0.6, 0.2], desc: '背与尻之间的部分；腰部要宽而平，是肉用羊产肉的重要部位。' },
+    { id: 'rump', label: '尻', pos: [0.96, 0.5, 0.18], desc: '腰后到坐骨结节（尾根）的部分；尻部要宽、长、平，与体长和产肉量有关。' },
+    { id: 'chest', label: '胸', pos: [-0.42, 0.04, 0.46], desc: '胸要宽深，前胸突出；胸围是估算体重的重要体尺。' },
+    { id: 'belly', label: '腹', pos: [0.2, -0.42, 0.34], desc: '腹部要充实而不下垂（草腹过大不利于肉用）；腹部大小与采食、妊娠等有关。' },
+    { id: 'tail', label: '尾', pos: [1.33, 0.16, 0.12], desc: '绵羊尾因品种而异：有长尾、短瘦尾、短脂尾、长脂尾等类型（如小尾寒羊为短脂尾）。' },
+    { id: 'legs', label: '四肢', pos: [0.72, -0.38, 0.34], desc: '观察四肢的长短、粗细、肢势是否端正，蹄质是否坚实；四肢要端正、结实，蹄形正常。' }
+  ]
+  var RULER_TAGS = [
+    { cls: 'h', text: '体高', anchor: [-0.02, 0.12, 0.34] },
+    { cls: 'l', text: '体长', anchor: [0.36, 0.86, 0.34] },
+    { cls: 'c', text: '胸围', anchor: [-0.7, -0.42, 0.36] }
+  ]
+  var state = { activePart: null, dragging: false, auto: true, ruler: false, curY: 0, tgtY: 0, baseY: -0.32, curX: 0, tgtX: 0, baseX: -0.06 }
+
+  var viewport = document.getElementById('viewport')
+  var canvas = document.getElementById('cv')
+  var dotsEl = document.getElementById('dots')
+  var loadingEl = document.getElementById('loading')
+  var partGrid = document.getElementById('partGrid')
+  var dK = document.getElementById('dK')
+  var dName = document.getElementById('dName')
+  var dDesc = document.getElementById('dDesc')
+  var btnRuler = document.getElementById('btnRuler')
+  var btnAuto = document.getElementById('btnAuto')
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  var renderer, scene, camera, pivot, pmrem
+  try {
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.toneMapping = T.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.04
+    renderer.outputColorSpace = T.SRGBColorSpace
+    scene = new T.Scene()
+    pmrem = new T.PMREMGenerator(renderer)
+    scene.environment = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture
+    var keyL = new T.DirectionalLight(0xffffff, 1.7); keyL.position.set(2.0, 3.4, 4.2); scene.add(keyL)
+    var fill = new T.DirectionalLight(0xe4ecff, 0.85); fill.position.set(-3.2, 0.4, 2.6); scene.add(fill)
+    var top = new T.DirectionalLight(0xffffff, 0.5); top.position.set(0, 4, -2.4); scene.add(top)
+    camera = new T.PerspectiveCamera(30, 2, 0.01, 60)
+    camera.position.set(0, 0.02, 4.35)
+    camera.lookAt(0, -0.02, 0)
+    pivot = new T.Group()
+    scene.add(pivot)
+    state.curY = state.tgtY = state.baseY
+    state.curX = state.tgtX = state.baseX
+  } catch (e) {
+    loadingEl.textContent = '当前环境不支持 WebGL，无法显示 3D 模型'
+    renderer = null
+  }
+
+  function resize() {
+    if (!renderer) return
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    if (!w || !h) return
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+
+  function sm(color, rough, opts) {
+    var o = { color: color, roughness: rough == null ? 0.85 : rough, metalness: 0.0, envMapIntensity: 0.65 }
+    for (var k in (opts || {})) o[k] = opts[k]
+    return new T.MeshStandardMaterial(o)
+  }
+
+  // —— 程序化绵羊模型（头朝 -X）——
+  function buildSheep() {
+    var g = new T.Group()
+    var woolMat = sm(0xf0e8d8, 1.0, { flatShading: true })
+    var woolMat2 = sm(0xe7dcc8, 1.0, { flatShading: true })
+    var darkMat = sm(0x59493f, 0.78)
+    var hoofMat = sm(0x342a24, 0.6)
+    var earInMat = sm(0xb98c7a, 0.8)
+
+    function wool(x, y, z, r, sy, sz, mat) {
+      var m = new T.Mesh(new T.IcosahedronGeometry(r, 2), mat || woolMat)
+      m.position.set(x, y, z)
+      if (sy) m.scale.set(1, sy, sz || sy)
+      return m
+    }
+    // 躯干主体
+    var torso = new T.Mesh(new T.IcosahedronGeometry(1, 3), woolMat)
+    torso.scale.set(0.86, 0.5, 0.47); torso.position.set(0.22, 0.08, 0)
+    g.add(torso)
+    // 毛簇（覆盖躯干形成蓬松轮廓）
+    var blobs = [
+      [0.2, 0.34, 0.12, 0.3], [-0.12, 0.38, -0.1, 0.3], [0.5, 0.34, -0.12, 0.3],
+      [0.82, 0.26, 0.08, 0.3], [-0.38, 0.3, 0.08, 0.31], [0.2, -0.26, 0.2, 0.3],
+      [0.55, -0.24, -0.16, 0.28], [-0.14, -0.24, -0.18, 0.29], [0.84, -0.14, -0.1, 0.26],
+      [-0.4, -0.06, 0.16, 0.28], [0.98, 0.02, 0.12, 0.25], [-0.3, 0.12, -0.3, 0.28],
+      [0.35, 0.1, -0.32, 0.27], [0.72, 0.1, 0.3, 0.26], [0.08, 0.14, 0.36, 0.27]
+    ]
+    blobs.forEach(function (b, i) { g.add(wool(b[0], b[1], b[2], b[3], 0.95, 0.95, i % 3 === 0 ? woolMat2 : woolMat)) })
+    // 颈（毛领）
+    g.add(wool(-0.62, 0.28, 0, 0.3))
+    g.add(wool(-0.72, 0.16, 0.08, 0.24, 0.95, 0.95, woolMat2))
+    g.add(wool(-0.52, 0.14, -0.14, 0.25, 0.95, 0.95, woolMat2))
+    // 尾
+    g.add(wool(1.26, 0.1, 0, 0.17))
+    g.add(wool(1.36, 0.04, 0.02, 0.12, 0.95, 0.95, woolMat2))
+
+    // 头（深色）
+    var head = new T.Group()
+    head.position.set(-0.98, 0.34, 0)
+    head.rotation.z = 0.42
+    var skull = new T.Mesh(new T.SphereGeometry(1, 28, 20), darkMat)
+    skull.scale.set(0.3, 0.2, 0.17)
+    var muzzle = new T.Mesh(new T.SphereGeometry(1, 24, 16), sm(0x6d5a4d, 0.8))
+    muzzle.scale.set(0.16, 0.115, 0.11); muzzle.position.set(-0.25, -0.06, 0)
+    var nose = new T.Mesh(new T.SphereGeometry(0.045, 14, 10), sm(0x2c2420, 0.55)); nose.position.set(-0.39, -0.08, 0)
+    // 眼
+    var eyeMat = sm(0x181514, 0.25)
+    var eL = new T.Mesh(new T.SphereGeometry(0.038, 14, 10), eyeMat); eL.position.set(-0.15, 0.06, 0.145)
+    var eR = eL.clone(); eR.position.z = -0.145
+    // 耳
+    var earL = new T.Mesh(new T.SphereGeometry(1, 18, 12), darkMat); earL.scale.set(0.15, 0.055, 0.09); earL.position.set(0.05, 0.12, 0.24); earL.rotation.set(0.5, 0.3, -0.35)
+    var earR = earL.clone(); earR.position.z = -0.24; earR.rotation.set(-0.5, -0.3, -0.35)
+    // 额顶毛
+    var crown = new T.Mesh(new T.IcosahedronGeometry(0.18, 2), woolMat); crown.position.set(0.08, 0.16, 0); crown.scale.set(1, 0.75, 0.95)
+    head.add(skull, muzzle, nose, eL, eR, earL, earR, crown)
+    g.add(head)
+
+    // 四肢
+    var legDefs = [
+      [-0.3, 0.25, 0.2], [-0.3, 0.25, -0.2], [0.72, 0.25, 0.2], [0.72, 0.25, -0.2]
+    ]
+    legDefs.forEach(function (d) {
+      var leg = new T.Mesh(new T.CylinderGeometry(0.085, 0.06, 0.56, 16), darkMat)
+      leg.position.set(d[0], -0.34, d[2])
+      var hoof = new T.Mesh(new T.CylinderGeometry(0.072, 0.08, 0.1, 14), hoofMat)
+      hoof.position.set(d[0], -0.6, d[2])
+      g.add(leg, hoof)
+    })
+    // 腿上端毛
+    ;[[-0.3, 0.2], [-0.3, -0.2], [0.72, 0.2], [0.72, -0.2]].forEach(function (d) {
+      g.add(wool(d[0], -0.06, d[1], 0.2, 0.9, 0.9, woolMat2))
+    })
+
+    g.scale.setScalar(SCALE)
+    return g
+  }
+
+  // —— 体尺示意线 ——
+  function buildRulers() {
+    var grp = new T.Group()
+    grp.visible = false
+    function line(pts, color) {
+      var geo = new T.BufferGeometry().setFromPoints(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]) }))
+      return new T.Line(geo, new T.LineBasicMaterial({ color: color, transparent: true, opacity: 0.95 }))
+    }
+    // 体高：鬐甲最高点 (-0.27, 0.56) → 地面 y=-0.62
+    grp.add(line([[-0.27, 0.56, 0.36], [-0.27, -0.62, 0.36]], 0x1f3159))
+    grp.add(line([[-0.36, 0.56, 0.36], [-0.18, 0.56, 0.36]], 0x1f3159))
+    grp.add(line([[-0.36, -0.62, 0.36], [-0.18, -0.62, 0.36]], 0x1f3159))
+    // 体长：肩端前缘 (-0.62, 0.44) → 坐骨结节后缘 (1.28, 0.14)
+    grp.add(line([[-0.62, 0.44, 0.36], [1.28, 0.14, 0.36]], 0xc8751f))
+    grp.add(line([[-0.62, 0.44, 0.36], [-0.62, 0.72, 0.36]], 0xc8751f))
+    grp.add(line([[1.28, 0.14, 0.36], [1.28, 0.42, 0.36]], 0xc8751f))
+    grp.add(line([[-0.62, 0.72, 0.36], [1.28, 0.42, 0.36]], 0xc8751f))
+    // 胸围：绕胸部的椭圆环（在 x=-0.3 处，垂直于体轴的平面）
+    var ring = new T.Mesh(new T.TorusGeometry(0.5, 0.018, 8, 72), new T.MeshBasicMaterial({ color: 0x2f7d5b }))
+    ring.rotation.y = Math.PI / 2
+    ring.position.set(-0.3, -0.02, 0)
+    ring.scale.set(1, 1.12, 0.98)
+    grp.add(ring)
+    grp.scale.setScalar(SCALE)
+    return grp
+  }
+
+  PARTS.forEach(function (p) {
+    p._pos = new T.Vector3(p.pos[0] * SCALE, p.pos[1] * SCALE, p.pos[2] * SCALE)
+  })
+  var tagEls = []
+  RULER_TAGS.forEach(function (t) {
+    var el = document.createElement('div')
+    el.className = 'rtag ' + t.cls
+    el.textContent = t.text
+    el.style.display = 'none'
+    viewport.appendChild(el)
+    t._el = el
+    t._pos = new T.Vector3(t.anchor[0] * SCALE, t.anchor[1] * SCALE, t.anchor[2] * SCALE)
+  })
+
+  function makeDots() {
+    dotsEl.innerHTML = ''
+    PARTS.forEach(function (p, i) {
+      var el = document.createElement('div')
+      el.className = 'dot' + (state.activePart === p.id ? ' on' : '')
+      el.dataset.id = p.id
+      el.innerHTML = (i + 1) + '<span class="dot-tag">' + p.label + '</span>'
+      el.addEventListener('click', function (ev) { ev.stopPropagation(); selectPart(p.id) })
+      dotsEl.appendChild(el)
+      p._el = el
+    })
+  }
+
+  function selectPart(id) {
+    state.activePart = (state.activePart === id) ? null : id
+    var part = PARTS.filter(function (p) { return p.id === state.activePart })[0]
+    PARTS.forEach(function (p) { if (p._el) p._el.classList.toggle('on', p.id === state.activePart) })
+    Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
+    if (part) { dK.textContent = '当前部位'; dName.textContent = part.label; dDesc.textContent = part.desc }
+    else { dK.textContent = '当前部位'; dName.textContent = '—'; dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。' }
+  }
+
+  function renderPanel() {
+    partGrid.innerHTML = ''
+    PARTS.forEach(function (p, i) {
+      var b = document.createElement('button')
+      b.className = 'part' + (state.activePart === p.id ? ' on' : '')
+      b.dataset.id = p.id
+      b.title = p.label
+      b.textContent = (i + 1) + ' ' + p.label
+      b.addEventListener('click', function () { selectPart(p.id) })
+      partGrid.appendChild(b)
+    })
+  }
+
+  function renderRulerLegend() {
+    dK.textContent = '体尺测量示意'
+    dName.textContent = '体高 · 体长 · 胸围'
+    dDesc.innerHTML = '<span class="legend"><span><i style="background:#1f3159"></i>体高：鬐甲最高点→地面</span><span><i style="background:#c8751f"></i>体长：肩端前缘→坐骨结节后缘</span><span><i style="background:#2f7d5b"></i>胸围：绕胸一周</span></span>'
+  }
+
+  // —— 交互 ——
+  var start = null
+  viewport.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.dragging = true
+    start = { x: e.clientX, y: e.clientY, yaw: state.tgtY, pitch: state.tgtX }
+    try { viewport.setPointerCapture(e.pointerId) } catch (err) {}
+  })
+  viewport.addEventListener('pointermove', function (e) {
+    if (!state.dragging || !start) return
+    var dx = e.clientX - start.x, dy = e.clientY - start.y
+    state.tgtY = Math.max(-1.35, Math.min(1.35, start.yaw + dx * 0.011))
+    state.tgtX = Math.max(-0.9, Math.min(0.9, start.pitch + dy * 0.009))
+  })
+  function endDrag() { state.dragging = false; start = null }
+  viewport.addEventListener('pointerup', endDrag)
+  viewport.addEventListener('pointercancel', endDrag)
+  viewport.addEventListener('dblclick', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.tgtY = state.baseY; state.tgtX = state.baseX
+  })
+  function setRuler(on) {
+    state.ruler = on
+    btnRuler.classList.toggle('on', on)
+    if (rulerGrp) rulerGrp.visible = on
+    if (on) {
+      state.activePart = null
+      PARTS.forEach(function (p) { if (p._el) p._el.classList.remove('on') })
+      Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.remove('on') })
+      renderRulerLegend()
+    } else {
+      dK.textContent = '当前部位'
+      dName.textContent = '—'
+      dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。'
+    }
+  }
+  btnRuler.addEventListener('click', function () { setRuler(!state.ruler) })
+  btnAuto.addEventListener('click', function () {
+    state.auto = !state.auto
+    btnAuto.classList.toggle('on', state.auto)
+    if (state.auto) { state.baseX = -0.06 }
+  })
+
+  window.addEventListener('resize', function () { resize(); report() })
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+  window.addEventListener('beforeunload', function () { try { renderer && renderer.dispose() } catch (e) {} })
+
+  var rulerGrp = null
+  function tick() {
+    if (!renderer) return
+    requestAnimationFrame(tick)
+    if (document.hidden) return
+    var now = performance.now() / 1000
+    if (state.auto && !state.dragging) {
+      state.tgtY = state.baseY + Math.sin(now * 0.75) * 0.36
+      state.tgtX = state.ruler ? -0.06 : state.baseX
+    }
+    var k = 0.12
+    state.curY += (state.tgtY - state.curY) * k
+    state.curX += (state.tgtX - state.curX) * k
+    pivot.rotation.y = state.curY
+    pivot.rotation.x = state.curX
+    pivot.updateMatrixWorld(true)
+    renderer.render(scene, camera)
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    function place(el, pos, on) {
+      if (!on) { el.style.display = 'none'; return }
+      var v = pos.clone().applyMatrix4(pivot.matrixWorld).project(camera)
+      if (v.z > 1 || v.z < -1) { el.style.display = 'none'; return }
+      el.style.display = el.classList.contains('rtag') ? 'block' : 'flex'
+      var x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
+      var extra = el.classList.contains('rtag') ? ' translate(-50%,-50%)' : (el.classList.contains('on') ? ' scale(1.22)' : '')
+      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + extra
+    }
+    PARTS.forEach(function (p) { if (p._el) place(p._el, p._pos, !state.ruler) })
+    RULER_TAGS.forEach(function (t) { place(t._el, t._pos, state.ruler) })
+  }
+
+  renderPanel()
+  makeDots()
+  resize()
+  if (renderer) {
+    var sheep = buildSheep()
+    pivot.add(sheep)
+    rulerGrp = buildRulers()
+    pivot.add(rulerGrp)
+    tick()
+    loadingEl.style.display = 'none'
+  }
+  setTimeout(report, 60)
+  report()
+})()
+</script>
+</body>
+</html>

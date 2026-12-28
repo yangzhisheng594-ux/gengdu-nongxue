@@ -6,6 +6,68 @@ export const GROUPS = ['农学基础课', '作物与土壤', '植保与统计']
 export const COURSES = {
   knowledge: [
     {
+      slug: 'model-atlas',
+      title: '农科模型馆',
+      english: 'Agri Model Atlas',
+      subtitle: '3D 交互模型与看图自测',
+      audience: '农学类专业基础 / 认形态、记结构',
+      description: '把鱼类、种子、动物细胞、绵羊等做成可旋转、可剖切、带标注的 3D 交互模型，再配鱼类图鉴与看图自测，用来认形态、记结构。',
+      group: '农学基础课',
+      cover: { bg: '#d7e7ee', ink: '#173a4d', accent: '#c8751f', motif: 'fish' },
+      chapters: [
+        {
+          num: '1', title: '水产鱼类',
+          sections: [
+            {
+              num: '1.1', slug: 'fish-1-1', title: '鱼类外部形态 3D 模型', access: 'free',
+              subsections: [
+                { num: '1.1.1', title: '四种常见养殖鱼的外部形态' },
+                { num: '1.1.2', title: '形态分区与可数性状' }
+              ]
+            },
+            {
+              num: '1.2', slug: 'fish-1-2', title: '常见养殖鱼类辨识', access: 'free',
+              subsections: [
+                { num: '1.2.1', title: '华中常见淡水养殖鱼 10 种' },
+                { num: '1.2.2', title: '看图自测与错题回顾' }
+              ]
+            }
+          ]
+        },
+        {
+          num: '2', title: '植物与动物基础',
+          sections: [
+            {
+              num: '2.1', slug: 'seed-2-1', title: '种子结构 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.1.1', title: '双子叶种子（大豆）' },
+                { num: '2.1.2', title: '单子叶籽粒（玉米）' }
+              ]
+            },
+            {
+              num: '2.2', slug: 'cell-2-2', title: '动物细胞 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.2.1', title: '动物细胞的亚显微结构' },
+                { num: '2.2.2', title: '各细胞器的功能辨析' }
+              ]
+            }
+          ]
+        },
+        {
+          num: '3', title: '畜牧绵羊',
+          sections: [
+            {
+              num: '3.1', slug: 'sheep-3-1', title: '绵羊外貌与体尺 3D 模型', access: 'free',
+              subsections: [
+                { num: '3.1.1', title: '外貌部位与鉴定要点' },
+                { num: '3.1.2', title: '体高、体长、胸围测量' }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       slug: 'botany',
       title: '植物学',
       english: 'Botany',

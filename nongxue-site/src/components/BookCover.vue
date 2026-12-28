@@ -92,6 +92,19 @@ defineProps({
         <circle cx="188" cy="76" r="4" :fill="course.cover.accent" stroke="none" opacity=".7" />
       </g>
 
+      <!-- 农科模型馆：鱼 -->
+      <g v-else-if="course.cover.motif === 'fish'">
+        <path d="M40 85 C 70 40, 150 34, 196 78 L 226 52 L 216 85 L 226 118 L 196 92 C 150 136, 70 130, 40 85 Z" stroke-width="1.6" />
+        <path d="M40 85 C 34 78, 30 72, 28 66 M40 85 C 34 92, 30 98, 28 104" stroke-width="1.3" />
+        <path d="M92 62 C 102 76, 102 94, 92 108" stroke-width="1.2" opacity=".75" />
+        <path d="M128 46 C 138 58, 140 68, 136 78" stroke-width="1.2" opacity=".6" />
+        <path d="M112 112 C 124 124, 136 128, 146 124" stroke-width="1.2" opacity=".6" />
+        <circle cx="68" cy="78" r="4.5" :fill="course.cover.accent" stroke="none" />
+        <circle cx="150" cy="34" r="6" stroke-width="1.1" opacity=".7" />
+        <circle cx="170" cy="20" r="4" stroke-width="1.1" opacity=".55" />
+        <circle cx="188" cy="12" r="2.8" stroke-width="1.1" opacity=".45" />
+      </g>
+
       <!-- 田间试验与生物统计：正态曲线 -->
       <g v-else>
         <path d="M14 146 H226 M24 152 V10" stroke-width="1.4" />

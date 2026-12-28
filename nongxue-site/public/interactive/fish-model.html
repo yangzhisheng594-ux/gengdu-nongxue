@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鱼类外部形态 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .tab small { font-size: 10.5px; opacity: .72; margin-left: 3px; }
+
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11.5px; padding: 4px 2px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist" aria-label="选择鱼种"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <button data-view="side" class="on">侧视</button>
+        <button data-view="top">背视</button>
+        <button data-view="obl">斜视</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="形态部位"></div>
+    <div class="detail">
+      <span class="k">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">点击上方词条或模型上的序号圆点，看各部位的位置与考点。</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">模型为写实 3D 网格（CC0 · 3D Fish Pack），按体轴粗略定位标注点，用于认识外部形态分区与可数性状；各部位精确起止以教材插图为准。剖检或用鱼时先分清头部（吻端→鳃盖后缘）、躯干部（鳃盖后缘→肛门）、尾部（肛门→尾鳍基）。</p>
+
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/fish-models.js"></script>
+<script>
+(function () {
+  var T = window.THREE
+  var SPECIES = {
+    koi: {
+      name: '鲤', sub: 'Cyprinus carpio · 鲤形目', rotY: -Math.PI / 2,
+      intro: '体呈纺锤形，口端位、须 2 对，鳞片大而明显，侧线完整，尾鳍叉形。杂食性，是华中地区池塘养殖的常见搭配鱼种。',
+      parts: [
+        { id: 'mouth', label: '口', fx: .04, fy: .30, desc: '口端位略偏下，口角具须 2 对；须是鲤形目鲤科的重要识别特征，兼有触觉与味觉功能。' },
+        { id: 'eye', label: '眼', fx: .11, fy: .61, desc: '位于头部两侧，无眼睑；晶状体近球形，适应水中视觉。' },
+        { id: 'gill', label: '鳃盖', fx: .22, fy: .42, desc: '覆盖鳃裂的骨板，后缘是头部与躯干部的分界。' },
+        { id: 'lateral', label: '侧线', fx: .47, fy: .56, desc: '体侧纵行的感觉管，感知水流与振动；鲤侧线完整，侧线鳞数是常用可数性状。' },
+        { id: 'dorsal', label: '背鳍', fx: .44, fy: .90, desc: '鲤背鳍基部较长，前缘具硬刺；鳍条数属可数性状。' },
+        { id: 'pectoral', label: '胸鳍', fx: .26, fy: .30, desc: '位于鳃盖后下方，主要起平衡、转向与制动作用（偶鳍）。' },
+        { id: 'anal', label: '臀鳍', fx: .72, fy: .20, desc: '位于肛门与尾鳍基之间，帮助维持身体直立（奇鳍）。' },
+        { id: 'caudal', label: '尾鳍', fx: .955, fy: .50, desc: '叉形正尾，是主要推进器官；尾柄粗细与游泳能力相关。' }
+      ]
+    },
+    bass: {
+      name: '加州鲈', sub: 'Micropterus salmoides · 鲈形目', rotY: 0,
+      intro: '原产北美，现为华中地区重要淡水养殖品种。口大、背鳍相连而中间凹刻、前部硬棘后部软条，尾鳍微凹。肉食性。',
+      parts: [
+        { id: 'mouth', label: '口', fx: .035, fy: .27, desc: '口大、端位，下颌稍突出；口裂可达眼后缘下方——典型的肉食性鱼类口型。' },
+        { id: 'eye', label: '眼', fx: .10, fy: .66, desc: '位于头部两侧偏上，视觉发达，利于追捕饵料鱼。' },
+        { id: 'gill', label: '鳃盖', fx: .19, fy: .44, desc: '鳃盖后缘为头部与躯干部分界；鳃盖骨后缘呈锯齿状或平滑是分类依据之一。' },
+        { id: 'lateral', label: '侧线', fx: .45, fy: .56, desc: '侧线完整，近直线，体侧中轴略上方。' },
+        { id: 'dorsal', label: '背鳍', fx: .44, fy: .86, desc: '背鳍基部相连、中间有凹刻：前部为硬棘、后部为软条；硬棘数与软条数是可数性状。' },
+        { id: 'pectoral', label: '胸鳍', fx: .24, fy: .30, desc: '胸鳍较小、位于体侧，起平衡与调整姿态作用。' },
+        { id: 'anal', label: '臀鳍', fx: .68, fy: .20, desc: '与第二背鳍相对，前部有小硬棘，后缘圆形。' },
+        { id: 'caudal', label: '尾鳍', fx: .955, fy: .50, desc: '尾鳍正尾形、微凹；尾鳍基与尾柄相连处是分类测量的常用起点。' }
+      ]
+    },
+    catfish: {
+      name: '斑点叉尾鮰', sub: 'Ictalurus punctatus · 鲶形目', rotY: -Math.PI / 2,
+      intro: '俗称“鮰鱼”，皮肤裸露无鳞、口角有须 4 对、背鳍具硬棘、背鳍后方有脂鳍、尾鳍深叉形。湖北常见养殖品种。',
+      parts: [
+        { id: 'mouth', label: '口', fx: .035, fy: .22, desc: '口亚端位，口角有须 4 对（含鼻须）；须是触觉与味觉器官，底层生活鱼类发达。' },
+        { id: 'eye', label: '眼', fx: .095, fy: .60, desc: '眼较小，位于头侧上方；底层鱼类视觉相对次要，触须与侧线更发达。' },
+        { id: 'gill', label: '鳃盖', fx: .20, fy: .42, desc: '鳃盖后缘为头部与躯干的分界。' },
+        { id: 'skin', label: '体表', fx: .46, fy: .50, desc: '皮肤裸露无鳞、分泌黏液，侧线完整——与鲤科“被鳞”特征相对照。' },
+        { id: 'dorsal', label: '背鳍', fx: .36, fy: .88, desc: '背鳍短，具 1 根硬棘；硬棘有锁止结构，用于防御。' },
+        { id: 'adipose', label: '脂鳍', fx: .685, fy: .775, desc: '背鳍后方、尾鳍前的肉质小突起，无鳍条——鲶形目与鲑形目的典型特征。' },
+        { id: 'anal', label: '臀鳍', fx: .64, fy: .18, desc: '臀鳍基部较长，与尾鳍配合进行缓慢摆动游动。' },
+        { id: 'caudal', label: '尾鳍', fx: .955, fy: .50, desc: '尾鳍深叉形，是主要推进器官。' }
+      ]
+    },
+    trout: {
+      name: '虹鳟', sub: 'Oncorhynchus mykiss · 鲑形目', rotY: -Math.PI / 2,
+      intro: '冷水性鱼类，体侧具虹彩纵带。背鳍 1 个，背鳍与尾鳍之间有脂鳍；侧线完整，尾鳍微凹。',
+      parts: [
+        { id: 'mouth', label: '口', fx: .035, fy: .26, desc: '口端位，上下颌具齿；口裂大小与食性（肉食性）相适应。' },
+        { id: 'eye', label: '眼', fx: .10, fy: .64, desc: '眼位于头部两侧，虹鳟视觉敏锐，摄食依赖视觉。' },
+        { id: 'gill', label: '鳃盖', fx: .20, fy: .42, desc: '鳃盖后缘为头部与躯干部的分界。' },
+        { id: 'lateral', label: '侧线', fx: .47, fy: .55, desc: '侧线完整，位于体侧中轴略上方。' },
+        { id: 'dorsal', label: '背鳍', fx: .45, fy: .90, desc: '背鳍位于体中部，鳍条数可数；背鳍前缘无硬棘。' },
+        { id: 'adipose', label: '脂鳍', fx: .705, fy: .775, desc: '背鳍与尾鳍之间的无鳍条肉质小鳍，鲑科鱼类的典型特征。' },
+        { id: 'anal', label: '臀鳍', fx: .70, fy: .19, desc: '位于肛门后、尾鳍前，与第二背鳍相对。' },
+        { id: 'caudal', label: '尾鳍', fx: .955, fy: .50, desc: '尾鳍正尾形、微凹，善于持续游泳。' }
+      ]
+    }
+  }
+  var ORDER = ['koi', 'bass', 'catfish', 'trout']
+  var state = { key: 'koi', activePart: null, auto: true, baseY: 0, baseX: 0, curY: 0, curX: 0, tgtY: 0, tgtX: 0, dragging: false, view: 'side' }
+  var cache = {}
+  var parsed = {}
+
+  var viewport = document.getElementById('viewport')
+  var canvas = document.getElementById('cv')
+  var dotsEl = document.getElementById('dots')
+  var loadingEl = document.getElementById('loading')
+  var tabsEl = document.getElementById('tabs')
+  var partGrid = document.getElementById('partGrid')
+  var spName = document.getElementById('spName')
+  var spSub = document.getElementById('spSub')
+  var spIntro = document.getElementById('spIntro')
+  var dName = document.getElementById('dName')
+  var dDesc = document.getElementById('dDesc')
+  var btnAuto = document.getElementById('btnAuto')
+
+  function report() {
+    try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
+  }
+
+  // —— WebGL 初始化 ——
+  var renderer, scene, camera, pivot, pmrem, modelScale = 1
+  try {
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.toneMapping = T.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
+    renderer.outputColorSpace = T.SRGBColorSpace
+    scene = new T.Scene()
+    pmrem = new T.PMREMGenerator(renderer)
+    scene.environment = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture
+    var key = new T.DirectionalLight(0xffffff, 1.8); key.position.set(2.4, 3.2, 4.2); scene.add(key)
+    var fill = new T.DirectionalLight(0xdfe9ff, 0.8); fill.position.set(-3, -1.4, 2.2); scene.add(fill)
+    var top = new T.DirectionalLight(0xffffff, 0.6); top.position.set(0, 4, -2); scene.add(top)
+    camera = new T.PerspectiveCamera(30, 2, 0.01, 50)
+    camera.position.set(0, 0.04, 2.95)
+    camera.lookAt(0, 0.02, 0)
+    pivot = new T.Group()
+    scene.add(pivot)
+    state.curY = state.tgtY = state.baseY
+  } catch (e) {
+    loadingEl.textContent = '当前环境不支持 WebGL，无法显示 3D 模型'
+    renderer = null
+  }
+
+  function resize() {
+    if (!renderer) return
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    if (!w || !h) return
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+
+  function makeDots(spec) {
+    dotsEl.innerHTML = ''
+    spec.parts.forEach(function (p, i) {
+      var el = document.createElement('div')
+      el.className = 'dot' + (state.activePart === p.id ? ' on' : '')
+      el.dataset.id = p.id
+      el.innerHTML = (i + 1) + '<span class="dot-tag">' + p.label + '</span>'
+      el.addEventListener('click', function (ev) { ev.stopPropagation(); selectPart(p.id) })
+      dotsEl.appendChild(el)
+      p._el = el
+    })
+  }
+
+  function selectPart(id) {
+    state.activePart = (state.activePart === id) ? null : id
+    var spec = SPECIES[state.key]
+    var part = spec.parts.filter(function (p) { return p.id === state.activePart })[0]
+    spec.parts.forEach(function (p) { if (p._el) p._el.classList.toggle('on', p.id === state.activePart) })
+    Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
+    if (part) { dName.textContent = part.label; dDesc.textContent = part.desc }
+    else { dName.textContent = '—'; dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。' }
+  }
+
+  function renderPanel() {
+    var spec = SPECIES[state.key]
+    spName.textContent = spec.name
+    spSub.textContent = spec.sub
+    spIntro.textContent = spec.intro
+    partGrid.innerHTML = ''
+    spec.parts.forEach(function (p, i) {
+      var b = document.createElement('button')
+      b.className = 'part' + (state.activePart === p.id ? ' on' : '')
+      b.dataset.id = p.id
+      b.title = p.label
+      b.textContent = (i + 1) + ' ' + p.label
+      b.addEventListener('click', function () { selectPart(p.id) })
+      partGrid.appendChild(b)
+    })
+    dName.textContent = '—'
+    dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。'
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = ''
+    ORDER.forEach(function (k) {
+      var b = document.createElement('button')
+      b.className = 'tab' + (k === state.key ? ' on' : '')
+      b.textContent = SPECIES[k].name
+      b.addEventListener('click', function () { switchSpecies(k) })
+      tabsEl.appendChild(b)
+    })
+  }
+
+  function buildModel(key) {
+    if (parsed[key]) return parsed[key]
+    var b64 = window.FISH_MODELS[key]
+    var bin = atob(b64)
+    var buf = new Uint8Array(bin.length)
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i)
+    var loader = new T.GLTFLoader()
+    return new Promise(function (resolve, reject) {
+      loader.parse(buf.buffer, '', function (gltf) {
+        var model = gltf.scene
+        model.traverse(function (o) {
+          if (o.isMesh) {
+            o.frustumCulled = false
+            if (o.material) {
+              o.material.envMapIntensity = 0.95
+              o.material.needsUpdate = true
+            }
+          }
+        })
+        var box = new T.Box3().setFromObject(model)
+        var size = box.getSize(new T.Vector3())
+        var center = box.getCenter(new T.Vector3())
+        model.position.sub(center)
+        var inner = new T.Group()
+        inner.add(model)
+        inner.rotation.y = SPECIES[key].rotY
+        var box2 = new T.Box3().setFromObject(inner)
+        var size2 = box2.getSize(new T.Vector3())
+        var len = Math.max(size2.x, size2.y, size2.z)
+        var s = 1.7 / len
+        inner.scale.setScalar(s)
+        // 再居中一次，保证体轴中点在原点
+        var box3 = new T.Box3().setFromObject(inner)
+        var c3 = box3.getCenter(new T.Vector3())
+        inner.position.sub(c3)
+        parsed[key] = inner
+        resolve(inner)
+      }, reject)
+    })
+  }
+
+  var switching = 0
+  function switchSpecies(key) {
+    if (key === state.key && pivot.children.length) return
+    state.key = key
+    state.activePart = null
+    renderPanel()
+    renderTabs()
+    var token = ++switching
+    loadingEl.style.display = 'flex'
+    loadingEl.textContent = '3D 模型加载中…'
+    buildModel(key).then(function (inner) {
+      if (token !== switching) return
+      while (pivot.children.length) pivot.remove(pivot.children[0])
+      pivot.add(inner)
+      // 依据当前包围盒算标注锚点
+      pivot.updateMatrixWorld(true)
+      var box = new T.Box3().setFromObject(pivot)
+      var spec = SPECIES[key]
+      spec.parts.forEach(function (p) {
+        p._pos = new T.Vector3(
+          box.min.x + p.fx * (box.max.x - box.min.x),
+          box.min.y + p.fy * (box.max.y - box.min.y),
+          0.02
+        )
+      })
+      makeDots(spec)
+      loadingEl.style.display = 'none'
+      report()
+    }).catch(function (err) {
+      if (token !== switching) return
+      loadingEl.style.display = 'flex'
+      loadingEl.textContent = '模型加载失败：' + (err && err.message ? err.message : '未知错误')
+    })
+  }
+
+  // —— 交互：拖动旋转 & 视角切换 ——
+  var start = null
+  viewport.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.dragging = true
+    start = { x: e.clientX, y: e.clientY, yaw: state.tgtY, pitch: state.tgtX }
+    try { viewport.setPointerCapture(e.pointerId) } catch (err) {}
+  })
+  viewport.addEventListener('pointermove', function (e) {
+    if (!state.dragging || !start) return
+    var dx = e.clientX - start.x, dy = e.clientY - start.y
+    state.tgtY = start.yaw + dx * 0.011
+    state.tgtX = Math.max(-1.45, Math.min(1.45, start.pitch + dy * 0.009))
+    state.view = ''
+    Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (b) { b.classList.remove('on') })
+  })
+  function endDrag() { state.dragging = false; start = null }
+  viewport.addEventListener('pointerup', endDrag)
+  viewport.addEventListener('pointercancel', endDrag)
+
+  Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.dataset.view
+      state.view = v
+      Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (x) { x.classList.toggle('on', x === b) })
+      state.baseY = v === 'obl' ? -0.55 : 0
+      state.baseX = v === 'top' ? -1.25 : v === 'obl' ? -0.18 : 0
+      if (v !== 'side' && v !== 'obl') state.auto = false
+      btnAuto.classList.toggle('on', state.auto)
+    })
+  })
+  // 双击复位侧视
+  viewport.addEventListener('dblclick', function (e) {
+    if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
+    state.baseY = 0; state.baseX = 0; state.tgtY = state.baseY; state.tgtX = state.baseX
+    state.view = 'side'
+    Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (x) { x.classList.toggle('on', x.dataset.view === 'side') })
+  })
+  btnAuto.addEventListener('click', function () {
+    state.auto = !state.auto
+    btnAuto.classList.toggle('on', state.auto)
+    if (state.auto) { state.baseX = 0 }
+  })
+
+  window.addEventListener('resize', function () { resize(); report() })
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
+  window.addEventListener('beforeunload', function () { try { renderer && renderer.dispose() } catch (e) {} })
+
+  // —— 渲染循环 ——
+  var clock = null
+  function tick() {
+    if (!renderer) return
+    requestAnimationFrame(tick)
+    if (document.hidden) return
+    var now = performance.now() / 1000
+    var sway = state.auto && !state.dragging ? Math.sin(now * 0.85) * 0.34 : 0
+    // 非侧视的回正由 baseX/baseY 承担；拖动后保持在用户松手的方向附近
+    if (state.auto && !state.dragging && !state.view) {
+      // 用户拖完后缓慢回正到侧视
+      state.tgtY = state.baseY + sway
+      state.tgtX = state.baseX
+    } else if (state.auto && !state.dragging) {
+      state.tgtY = state.baseY + sway
+      state.tgtX = state.baseX
+    }
+    var k = 0.12
+    state.curY += (state.tgtY - state.curY) * k
+    state.curX += (state.tgtX - state.curX) * k
+    pivot.rotation.y = state.curY
+    pivot.rotation.x = state.curX
+    pivot.updateMatrixWorld(true)
+    renderer.render(scene, camera)
+
+    // 标注点投影
+    var spec = SPECIES[state.key]
+    var w = viewport.clientWidth, h = viewport.clientHeight
+    spec.parts.forEach(function (p) {
+      if (!p._el || !p._pos) return
+      var v = p._pos.clone().applyMatrix4(pivot.matrixWorld).project(camera)
+      var vis = v.z < 1 && v.z > -1
+      p._el.style.display = vis ? '' : 'none'
+      if (vis) {
+        var x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
+        p._el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + (p.id === state.activePart ? ' scale(1.22)' : '')
+      }
+    })
+  }
+
+  // 启动
+  renderTabs()
+  renderPanel()
+  resize()
+  if (renderer) {
+    tick()
+    switchSpecies('koi')
+  }
+  setTimeout(report, 60)
+  report()
+})()
+</script>
+</body>
+</html>
