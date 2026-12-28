@@ -48,6 +48,12 @@ const recentAll = computed(() => {
   return loadRecent()
 })
 
+// —— 移动端目录折叠（须在下方 immediate watch 之前初始化） ——
+const tocOpen = ref(false)
+function closeMobileToc() {
+  tocOpen.value = false
+}
+
 // —— 路由校正：有 course 没 section、或 section 不存在 → 跳到第一节 ——
 watch(
   [courseSlug, sectionSlug, library],
@@ -152,11 +158,6 @@ const prevSec = computed(() => (curIndex.value > 0 ? flat.value.items[curIndex.v
 const nextSec = computed(() =>
   curIndex.value > -1 && curIndex.value < flat.value.items.length - 1 ? flat.value.items[curIndex.value + 1] : null
 )
-
-const tocOpen = ref(false)
-function closeMobileToc() {
-  tocOpen.value = false
-}
 
 const shelfLink = computed(() => ({ path: route.path }))
 </script>
