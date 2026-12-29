@@ -128,8 +128,7 @@
 </div>
 <p class="hint">模型为写实 3D 网格（CC0 · 3D Fish Pack），按体轴粗略定位标注点，用于认识外部形态分区与可数性状；各部位精确起止以教材插图为准。剖检或用鱼时先分清头部（吻端→鳃盖后缘）、躯干部（鳃盖后缘→肛门）、尾部（肛门→尾鳍基）。</p>
 
-<script src="./vendor/three.bundle.js"></script>
-<script src="./vendor/fish-models.js"></script>
+<script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>
 (function () {
   var T = window.THREE
@@ -305,50 +304,79 @@
     })
   }
 
+  var fishLoads = {}
+  function fishVar(key) { return 'FISH_MODEL_' + key.toUpperCase() }
+  function ensureFishScript(key) {
+    var vn = fishVar(key)
+    if (window[vn]) return Promise.resolve()
+    if (fishLoads[key]) return fishLoads[key]
+    fishLoads[key] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script')
+      s.src = './vendor/models/fish-' + key + '.js?v=20261229'
+      s.async = true
+      s.onload = function () {
+        if (window[vn]) resolve()
+        else { delete fishLoads[key]; reject(new Error('模型数据缺失')) }
+      }
+      s.onerror = function () { delete fishLoads[key]; reject(new Error('模型脚本加载失败，请检查网络')) }
+      document.head.appendChild(s)
+    })
+    return fishLoads[key]
+  }
+  var fishPrefetched = false
+  function prefetchOtherFish() {
+    if (fishPrefetched) return
+    fishPrefetched = true
+    ORDER.forEach(function (k) { if (k !== state.key) ensureFishScript(k).catch(function () {}) })
+  }
+
   function buildModel(key) {
     // 已加载过的模型也返回 Promise，否则第二次切回该鱼种时 switchSpecies 里 .then 会抛 TypeError
     if (parsed[key]) return Promise.resolve(parsed[key])
-    var b64 = window.FISH_MODELS && window.FISH_MODELS[key]
-    if (!b64) return Promise.reject(new Error('模型数据未加载'))
-    var bin
-    try { bin = atob(b64) } catch (e) { return Promise.reject(e) }
-    var buf = new Uint8Array(bin.length)
-    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i)
-    var loader = new T.GLTFLoader()
-    return new Promise(function (resolve, reject) {
-      loader.parse(buf.buffer, '', function (gltf) {
-        var model = gltf.scene
-        model.traverse(function (o) {
-          if (o.isMesh) {
-            o.frustumCulled = false
-            if (o.material) {
-              o.material.envMapIntensity = 0.95
-              o.material.needsUpdate = true
+    return ensureFishScript(key).then(function () {
+      var b64 = window[fishVar(key)]
+      if (!b64) throw new Error('模型数据未加载')
+      var bin
+      try { bin = atob(b64) } catch (e) { return Promise.reject(e) }
+      var buf = new Uint8Array(bin.length)
+      for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i)
+      var loader = new T.GLTFLoader()
+      if (T.MeshoptDecoder && loader.setMeshoptDecoder) loader.setMeshoptDecoder(T.MeshoptDecoder)
+      return new Promise(function (resolve, reject) {
+        loader.parse(buf.buffer, '', function (gltf) {
+          var model = gltf.scene
+          model.traverse(function (o) {
+            if (o.isMesh) {
+              o.frustumCulled = false
+              if (o.material) {
+                o.material.envMapIntensity = 0.95
+                o.material.needsUpdate = true
+              }
             }
-          }
-        })
-        var box = new T.Box3().setFromObject(model)
-        var size = box.getSize(new T.Vector3())
-        var center = box.getCenter(new T.Vector3())
-        model.position.sub(center)
-        var inner = new T.Group()
-        inner.add(model)
-        inner.rotation.y = SPECIES[key].rotY
-        var box2 = new T.Box3().setFromObject(inner)
-        var size2 = box2.getSize(new T.Vector3())
-        var len = Math.max(size2.x, size2.y, size2.z)
-        var s = 1.7 / len
-        inner.scale.setScalar(s)
-        // 再居中一次，保证体轴中点在原点
-        var box3 = new T.Box3().setFromObject(inner)
-        var c3 = box3.getCenter(new T.Vector3())
-        inner.position.sub(c3)
-        // 先存一份未挂到 pivot 的局部包围盒：挂到 pivot 后 setFromObject 会带上缓转旋转，锚点会被算歪
-        inner.updateMatrixWorld(true)
-        inner.userData.box = new T.Box3().setFromObject(inner)
-        parsed[key] = inner
-        resolve(inner)
-      }, reject)
+          })
+          var box = new T.Box3().setFromObject(model)
+          var size = box.getSize(new T.Vector3())
+          var center = box.getCenter(new T.Vector3())
+          model.position.sub(center)
+          var inner = new T.Group()
+          inner.add(model)
+          inner.rotation.y = SPECIES[key].rotY
+          var box2 = new T.Box3().setFromObject(inner)
+          var size2 = box2.getSize(new T.Vector3())
+          var len = Math.max(size2.x, size2.y, size2.z)
+          var s = 1.7 / len
+          inner.scale.setScalar(s)
+          // 再居中一次，保证体轴中点在原点
+          var box3 = new T.Box3().setFromObject(inner)
+          var c3 = box3.getCenter(new T.Vector3())
+          inner.position.sub(c3)
+          // 先存一份未挂到 pivot 的局部包围盒：挂到 pivot 后 setFromObject 会带上缓转旋转，锚点会被算歪
+          inner.updateMatrixWorld(true)
+          inner.userData.box = new T.Box3().setFromObject(inner)
+          parsed[key] = inner
+          resolve(inner)
+        }, reject)
+      })
     })
   }
 
@@ -379,6 +407,7 @@
       makeDots(spec)
       loadingEl.style.display = 'none'
       report()
+      if (!fishPrefetched) setTimeout(prefetchOtherFish, 600)
     }).catch(function (err) {
       if (token !== switching) return
       loadingEl.style.display = 'flex'

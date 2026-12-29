@@ -132,13 +132,10 @@
   </aside>
 </div>
 <p class="hint">写实 3D 模型（CC0 · Grab3D）“Soybean Crop Growth / Corn Crop Stages / Wheat Crop Stages”。每幅模型从左到右展示同一作物由苗期到成熟的四个生育时期；点击圆点或词条看各时期特征。</p>
-<script src="./vendor/three.bundle.js"></script>
-<script src="./vendor/models/soybean.js"></script>
-<script src="./vendor/models/cornstages.js"></script>
-<script src="./vendor/models/wheatstages.js"></script>
+<script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>window.AGR_PAGE = {
   "normalize": 1.62,
-  "camDist": 1.95,
+  "autoFit": true,
   "baseY": 0,
   "baseX": -0.12,
   "defaultView": "obl",
@@ -165,7 +162,6 @@
     {
       "tab": "大豆",
       "var": "AGR_MODEL_SOYBEAN",
-      "camDist": 1.62,
       "name": "大豆",
       "sub": "Glycine max · 豆科 · 生育时期",
       "intro": "大豆从种子萌发到成熟经历出苗、幼苗生长、开花结荚、鼓粒成熟四个阶段。大豆是双子叶植物，种子无胚乳，子叶储藏营养。",
@@ -202,12 +198,12 @@
           "fz": 0.5,
           "desc": "叶片变黄脱落，豆荚变干，籽粒鼓圆成熟，可收获。"
         }
-      ]
+      ],
+      "script": "soybean"
     },
     {
       "tab": "玉米",
       "var": "AGR_MODEL_CORNSTAGES",
-      "camDist": 3.05,
       "name": "玉米",
       "sub": "Zea mays · 禾本科 · 生育时期",
       "intro": "玉米从苗期到成熟经历三叶期、拔节期、抽雄吐丝期、灌浆成熟期。玉米是单子叶植物，种子有胚乳。",
@@ -244,12 +240,12 @@
           "fz": 0.5,
           "desc": "籽粒灌浆后乳线消失、黑层出现，果穗成熟，可收获。"
         }
-      ]
+      ],
+      "script": "cornstages"
     },
     {
       "tab": "小麦",
       "var": "AGR_MODEL_WHEATSTAGES",
-      "camDist": 1.75,
       "name": "小麦",
       "sub": "Triticum aestivum · 禾本科 · 生育时期",
       "intro": "小麦从出苗到成熟经历出苗、分蘖、拔节抽穗、开花灌浆成熟四个阶段。",
@@ -286,10 +282,11 @@
           "fz": 0.5,
           "desc": "籽粒灌浆后进入蜡熟、完熟，植株变黄，可收获。"
         }
-      ]
+      ],
+      "script": "wheatstages"
     }
   ]
 };</script>
-<script src="./vendor/agri-viewer.js"></script>
+<script src="./vendor/agri-viewer.js?v=20261229"></script>
 </body>
 </html>
