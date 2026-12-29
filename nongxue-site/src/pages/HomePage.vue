@@ -207,7 +207,7 @@ function scrollToFeatures() {
 
           <div class="feature-visual">
             <div class="shot-frame">
-              <img :src="f.img" :alt="f.alt" loading="lazy" decoding="async" width="1200" height="825" />
+              <img :src="f.img" :alt="f.alt" decoding="async" width="1200" height="825" />
             </div>
           </div>
         </div>
@@ -595,6 +595,9 @@ function scrollToFeatures() {
   gap: clamp(40px, 6vw, 84px);
   align-items: center;
 }
+.feature.reverse .feature-inner {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+}
 .feature.reverse .feature-copy {
   order: 2;
 }
@@ -787,6 +790,9 @@ function scrollToFeatures() {
     grid-template-columns: 1fr;
     gap: 32px;
     padding: 0 22px;
+  }
+  .feature.reverse .feature-inner {
+    grid-template-columns: 1fr;
   }
   .feature.reverse .feature-copy,
   .feature.reverse .feature-visual {
