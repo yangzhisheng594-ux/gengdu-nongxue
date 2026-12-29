@@ -135,6 +135,7 @@ function scrollToFeatures() {
       <div class="page-frame hero-inner">
         <div class="hero-copy">
           <div class="hero-eyebrow">
+            <span class="eyebrow-code">ATLAS / 01</span>
             <span class="eyebrow-line"></span>
             <span>华中农业大学 · 农学课程复习站</span>
           </div>
@@ -153,30 +154,38 @@ function scrollToFeatures() {
           </div>
 
           <div class="hero-stats" aria-label="站点数据">
-            <span class="stat"><b class="serif">{{ stats.courses }}</b><i>门课程</i></span>
-            <span class="stat"><b class="serif">{{ stats.sections }}</b><i>节讲义</i></span>
-            <span class="stat"><b class="serif">{{ stats.models }}</b><i>件 3D 标本</i></span>
+            <span class="stat"><b>{{ stats.courses }}</b><i>门课程</i></span>
+            <span class="stat"><b>{{ stats.sections }}</b><i>节讲义</i></span>
+            <span class="stat"><b>{{ stats.models }}</b><i>件 3D 标本</i></span>
           </div>
         </div>
 
+        <div class="hero-rule" aria-hidden="true"></div>
+
         <div class="hero-gallery" aria-label="农科 3D 标本">
-          <RouterLink
-            v-for="(s, i) in specimens"
-            :key="s.name"
-            :to="s.to"
-            class="specimen"
-            :style="{ '--spec-bg': s.bg }"
-          >
-            <span class="specimen-no">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="specimen-kind">{{ s.kind }}</span>
-            <span class="specimen-stage">
-              <img :src="s.img" :alt="s.alt" :width="s.w" :height="s.h" decoding="async" />
-            </span>
-            <span class="specimen-meta">
-              <b class="serif">{{ s.name }}</b>
-              <em>{{ s.latin }}</em>
-            </span>
-          </RouterLink>
+          <div class="gallery-head" aria-hidden="true">
+            <span class="gallery-plate">图版 01—04</span>
+            <span class="gallery-line"></span>
+            <span class="gallery-en">SPECIMEN PLATES</span>
+          </div>
+          <div class="specimen-grid">
+            <RouterLink
+              v-for="(s, i) in specimens"
+              :key="s.name"
+              :to="s.to"
+              class="specimen"
+            >
+              <span class="specimen-no">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="specimen-kind">{{ s.kind }}</span>
+              <span class="specimen-stage">
+                <img :src="s.img" :alt="s.alt" :width="s.w" :height="s.h" decoding="async" />
+              </span>
+              <span class="specimen-meta">
+                <b class="serif">{{ s.name }}</b>
+                <em>{{ s.latin }}</em>
+              </span>
+            </RouterLink>
+          </div>
         </div>
       </div>
 
@@ -237,45 +246,66 @@ function scrollToFeatures() {
 /* ---------- 首屏：标本图录 ---------- */
 .hero {
   position: relative;
-  background: #f7f3ea;
-  border-bottom: 1px solid rgba(18, 32, 58, 0.08);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(18, 32, 58, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 32, 58, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  border-bottom: 1px solid rgba(18, 32, 58, 0.1);
   overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(48% 70% at 84% 22%, rgba(170, 98, 38, 0.11), transparent 65%),
-    radial-gradient(46% 60% at 8% 88%, rgba(22, 35, 63, 0.065), transparent 62%);
-  pointer-events: none;
 }
 .hero-inner {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
-  gap: clamp(36px, 6vw, 84px);
+  grid-template-columns: minmax(0, 0.93fr) 1px minmax(0, 1.07fr);
+  gap: clamp(24px, 3.2vw, 48px);
   align-items: center;
-  padding-top: 64px;
-  padding-bottom: 48px;
+  padding-top: 54px;
+  padding-bottom: 34px;
 }
+.hero-rule {
+  position: relative;
+  align-self: stretch;
+  width: 1px;
+  margin: 28px 0;
+  background: rgba(18, 32, 58, 0.14);
+}
+.hero-rule::before,
+.hero-rule::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 1px;
+  background: rgba(18, 32, 58, 0.34);
+}
+.hero-rule::before { top: 0; }
+.hero-rule::after { bottom: 0; }
 
 .hero-eyebrow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   font-size: 11.5px;
-  letter-spacing: 0.16em;
-  color: #7a6f5e;
+  letter-spacing: 0.1em;
+  color: #726d61;
+}
+.eyebrow-code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
 }
 .eyebrow-line {
-  width: 28px;
+  width: 26px;
   height: 1px;
-  background: var(--accent);
+  background: rgba(18, 32, 58, 0.28);
 }
 .hero-title {
-  margin: 24px 0 0;
+  margin: 22px 0 0;
   font-size: clamp(60px, 7.4vw, 94px);
   font-weight: 700;
   line-height: 1.02;
@@ -283,7 +313,7 @@ function scrollToFeatures() {
   color: #101c30;
 }
 .hero-accent {
-  color: var(--accent);
+  color: inherit;
 }
 .hero-sub {
   margin: 8px 0 0;
@@ -298,17 +328,17 @@ function scrollToFeatures() {
 }
 .hero-lead {
   max-width: 460px;
-  margin: 24px 0 0;
+  margin: 22px 0 0;
   font-size: 15.5px;
-  line-height: 1.9;
-  color: #596172;
+  line-height: 1.85;
+  color: #566074;
 }
 .hero-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 18px 24px;
-  margin-top: 30px;
+  margin-top: 28px;
 }
 .hero-cta {
   display: inline-flex;
@@ -320,8 +350,7 @@ function scrollToFeatures() {
   letter-spacing: 0.02em;
   color: #fbf8f2;
   background: #101c30;
-  border-radius: 3px;
-  box-shadow: 0 14px 26px -18px rgba(16, 28, 48, 0.55);
+  border-radius: 2px;
   transition: background 0.22s ease, transform 0.22s ease;
 }
 .hero-cta svg {
@@ -359,9 +388,9 @@ function scrollToFeatures() {
 .hero-stats {
   display: flex;
   align-items: baseline;
-  gap: 22px;
-  margin-top: 40px;
-  color: #7b7161;
+  gap: 20px;
+  margin-top: 36px;
+  color: #736f64;
 }
 .stat {
   display: inline-flex;
@@ -370,59 +399,86 @@ function scrollToFeatures() {
   white-space: nowrap;
 }
 .stat b {
-  font-size: 23px;
-  font-weight: 700;
-  color: #1a2942;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #16233f;
   line-height: 1;
 }
 .stat i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }
 .stat + .stat {
-  padding-left: 22px;
+  padding-left: 20px;
   border-left: 1px solid rgba(18, 32, 58, 0.16);
 }
 
 .hero-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.gallery-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  color: #857f72;
+}
+.gallery-plate {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+.gallery-line {
+  flex: 1;
+  min-width: 16px;
+  height: 1px;
+  background: rgba(18, 32, 58, 0.16);
+}
+.gallery-en {
+  flex-shrink: 0;
+  letter-spacing: 0.13em;
+}
+.specimen-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
+  gap: 14px;
+  align-items: stretch;
 }
 .specimen {
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(70% 55% at 50% 42%, rgba(255, 253, 248, 0.7), transparent 70%),
-    linear-gradient(155deg, #fbf8f2 0%, var(--spec-bg, #ece6db) 60%, #e4dccf 100%);
-  border: 1px solid rgba(18, 32, 58, 0.12);
-  border-radius: 4px;
-  box-shadow: 0 20px 36px -30px rgba(18, 32, 58, 0.4);
-  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
-}
-.specimen:nth-child(2),
-.specimen:nth-child(4) {
-  margin-top: 26px;
+  background: #fcfbf7;
+  border: 1px solid rgba(18, 32, 58, 0.16);
+  border-radius: 2px;
+  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
 }
 .specimen:hover {
-  transform: translateY(-4px);
-  border-color: rgba(18, 32, 58, 0.24);
-  box-shadow: 0 28px 46px -28px rgba(18, 32, 58, 0.42);
+  transform: translateY(-2px);
+  border-color: rgba(18, 32, 58, 0.44);
+  background: #ffffff;
 }
 .specimen-no {
   position: absolute;
   top: 11px;
   left: 13px;
   z-index: 2;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: rgba(18, 32, 58, 0.42);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
 .specimen-kind {
   position: absolute;
@@ -431,16 +487,33 @@ function scrollToFeatures() {
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: rgba(18, 32, 58, 0.48);
+  color: rgba(18, 32, 58, 0.5);
 }
 .specimen-stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 3;
   min-height: 0;
-  padding: 24px 16px 6px;
+  padding: 26px 18px 16px;
   overflow: hidden;
+  background-image:
+    linear-gradient(to right, rgba(18, 32, 58, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 32, 58, 0.024) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.specimen-stage::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 7px;
+  height: 5px;
+  border-bottom: 1px solid rgba(18, 32, 58, 0.22);
+  background: repeating-linear-gradient(90deg, rgba(18, 32, 58, 0.26) 0 1px, transparent 1px 11px);
+  opacity: 0.55;
+  pointer-events: none;
 }
 .specimen-stage img {
   display: block;
@@ -449,24 +522,24 @@ function scrollToFeatures() {
   min-height: 0;
   object-fit: contain;
   object-position: center;
-  filter: drop-shadow(0 16px 16px rgba(18, 32, 58, 0.2));
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 10px 12px rgba(18, 32, 58, 0.16));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 /* DNA 竖长：裁成局部特写，撑满画面 */
 .specimen:nth-child(4) .specimen-stage img {
   object-fit: cover;
 }
 .specimen:hover .specimen-stage img {
-  transform: scale(1.045);
+  transform: scale(1.035);
 }
 .specimen-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 13px 11px;
-  border-top: 1px solid rgba(18, 32, 58, 0.09);
-  background: rgba(255, 252, 246, 0.55);
+  padding: 10px 14px 11px;
+  border-top: 1px solid rgba(18, 32, 58, 0.12);
+  background: rgba(255, 253, 248, 0.6);
 }
 .specimen-meta b {
   font-size: 17px;
@@ -479,7 +552,7 @@ function scrollToFeatures() {
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   font-size: 11px;
-  color: #7b705f;
+  color: #746e62;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -492,15 +565,17 @@ function scrollToFeatures() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 20px;
+  padding-top: 13px;
+  padding-bottom: 15px;
+  border-top: 1px solid rgba(18, 32, 58, 0.12);
 }
 .hero-scroll {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 11.5px;
   letter-spacing: 0.14em;
-  color: #6c6253;
+  color: #5e605f;
   transition: color 0.2s ease;
 }
 .hero-scroll:hover {
@@ -533,11 +608,10 @@ function scrollToFeatures() {
   color: #e8edf5;
   background-color: #0d1a30;
   background-image:
-    radial-gradient(60% 70% at 78% 18%, rgba(170, 98, 38, 0.14), transparent 68%),
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: auto, 56px 56px, 56px 56px;
-  background-position: center, -1px -1px, -1px -1px;
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
 }
 .feature-inner {
   max-width: 1200px;
@@ -561,15 +635,16 @@ function scrollToFeatures() {
   flex-wrap: wrap;
 }
 .kicker {
-  font-size: 11.5px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   color: var(--accent);
 }
 .kicker-cn {
   font-size: 11.5px;
-  letter-spacing: 0.08em;
-  color: #8a8172;
+  letter-spacing: 0.06em;
+  color: #817b70;
 }
 .kicker-cn::before {
   content: '/';
@@ -615,7 +690,7 @@ function scrollToFeatures() {
   font-weight: 600;
   color: #fbf8f2;
   background: var(--ink);
-  border-radius: 3px;
+  border-radius: 2px;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .feature-cta svg {
@@ -643,16 +718,19 @@ function scrollToFeatures() {
   min-width: 0;
 }
 .shot-frame {
-  border: 1px solid rgba(18, 32, 58, 0.13);
-  border-radius: 6px;
+  border: 1px solid rgba(18, 32, 58, 0.16);
+  border-radius: 2px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 26px 54px -36px rgba(18, 32, 58, 0.45);
+  outline: 1px solid rgba(18, 32, 58, 0.07);
+  outline-offset: 5px;
+  box-shadow: 0 16px 36px -30px rgba(18, 32, 58, 0.35);
 }
 .feature.dark .shot-frame {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.16);
   background: #131f36;
-  box-shadow: 0 32px 60px -34px rgba(0, 0, 0, 0.6);
+  outline-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 42px -32px rgba(0, 0, 0, 0.55);
 }
 .shot-frame img {
   display: block;
@@ -669,7 +747,7 @@ function scrollToFeatures() {
   padding: 26px 40px 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid rgba(18, 32, 58, 0.12);
+  border-top: 1px solid rgba(18, 32, 58, 0.16);
 }
 .point {
   display: flex;
@@ -677,7 +755,7 @@ function scrollToFeatures() {
   gap: 10px;
   padding: 0 24px;
   min-width: 0;
-  border-left: 1px solid rgba(18, 32, 58, 0.11);
+  border-left: 1px solid rgba(18, 32, 58, 0.12);
 }
 .point:first-child {
   padding-left: 0;
@@ -685,10 +763,10 @@ function scrollToFeatures() {
 }
 .point-num {
   flex-shrink: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--accent);
 }
 .point-label {
@@ -712,7 +790,7 @@ function scrollToFeatures() {
 /* ---------- 响应式 ---------- */
 @media (max-width: 1080px) {
   .hero-inner {
-    gap: 44px;
+    gap: 28px;
   }
   .hero-stats {
     gap: 16px;
@@ -727,9 +805,12 @@ function scrollToFeatures() {
 @media (max-width: 860px) {
   .hero-inner {
     grid-template-columns: 1fr;
-    gap: 38px;
-    padding-top: 44px;
-    padding-bottom: 30px;
+    gap: 32px;
+    padding-top: 42px;
+    padding-bottom: 28px;
+  }
+  .hero-rule {
+    display: none;
   }
   .hero-copy {
     text-align: center;
@@ -748,8 +829,14 @@ function scrollToFeatures() {
     width: 100%;
     margin: 0 auto;
   }
+  .gallery-head {
+    justify-content: center;
+  }
+  .gallery-line {
+    flex: 0 0 40px;
+  }
   .hero-foot {
-    padding-bottom: 18px;
+    padding-bottom: 16px;
   }
   .feature {
     padding: 60px 0 52px;
@@ -789,7 +876,7 @@ function scrollToFeatures() {
     border-top: 0;
   }
   .feature.dark {
-    background-size: auto, 40px 40px, 40px 40px;
+    background-size: 40px 40px;
   }
 }
 @media (max-width: 560px) {
@@ -825,12 +912,16 @@ function scrollToFeatures() {
   .hero-gallery {
     gap: 10px;
   }
-  .specimen:nth-child(2),
-  .specimen:nth-child(4) {
-    margin-top: 0;
+  .specimen-grid {
+    gap: 10px;
   }
   .specimen-stage {
-    padding: 20px 12px 4px;
+    padding: 22px 12px 14px;
+  }
+  .specimen-stage::after {
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
   }
   .specimen-meta {
     padding: 8px 10px 9px;
