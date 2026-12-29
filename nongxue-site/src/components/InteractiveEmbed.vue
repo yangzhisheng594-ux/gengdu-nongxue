@@ -23,7 +23,12 @@ const EST = {
   'cow-model.html': [454, 542],
   'pig-model.html': [476, 542],
   'chicken-model.html': [436, 542],
-  'duck-model.html': [393, 523]
+  'duck-model.html': [393, 523],
+  'crop-growth-2.html': [510, 536],
+  'plant-organs.html': [455, 499],
+  'microbes.html': [491, 536],
+  'farm-animals-2.html': [455, 562],
+  'aquatic.html': [455, 536]
 }
 const height = ref(420)
 

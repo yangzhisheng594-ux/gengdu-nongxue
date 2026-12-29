@@ -8,11 +8,13 @@
   var VARIANTS = cfg.variants || []
   var ROT = cfg.rotY == null ? -Math.PI / 2 : cfg.rotY
   var NORM = cfg.normalize || 1.7
+  var DEF_BASE_Y = cfg.baseY == null ? -0.3 : cfg.baseY
+  var DEF_BASE_X = cfg.baseX == null ? -0.05 : cfg.baseX
   var state = {
     idx: 0, activePart: null, auto: true, ruler: false, dragging: false,
     curY: 0, tgtY: 0, curX: 0, tgtX: 0,
-    baseY: cfg.baseY == null ? -0.3 : cfg.baseY,
-    baseX: cfg.baseX == null ? -0.05 : cfg.baseX,
+    baseY: DEF_BASE_Y,
+    baseX: DEF_BASE_X,
     view: cfg.defaultView || 'obl'
   }
 
@@ -111,6 +113,20 @@
         inner.updateMatrixWorld(true)
         var localBox = new T.Box3().setFromObject(inner)
         inner.userData.box = localBox
+        inner.userData.size = localBox.getSize(new T.Vector3())
+        // 自动锚点：把 *_stageN 节点的顶部中心记为第 N 个锚点（作物生育时期模型用）
+        if (v.autoStages) {
+          var anchors = {}
+          inner.traverse(function (o) {
+            var m = /_stage(\d+)$/i.exec(o.name || '')
+            if (m && o.isMesh) {
+              var nb = new T.Box3().setFromObject(o)
+              var nc = nb.getCenter(new T.Vector3())
+              anchors[+m[1]] = new T.Vector3(nc.x, nb.max.y, nc.z)
+            }
+          })
+          inner.userData.stageAnchors = anchors
+        }
         parsed[i] = inner
         resolve(inner)
       }, reject)
@@ -266,15 +282,21 @@
     }
   }
 
-  // 调试：地址加 #grid 时在模型正面叠加 0.1 分数网格，便于标定标注点
+  // 调试：地址加 #grid 时在模型正面叠加 0.1 分数网格，便于标定标注点；加 #pick 时只静止并隐藏圆点，便于截图取点
   function buildDebugGrid() {
-    if (location.hash !== '#grid' || !bounds) return
-    // 标定模式：停用缓转，固定到初始视角
+    if ((location.hash !== '#grid' && location.hash !== '#pick') || !bounds) return
+    // 标定模式：停用缓转，固定到初始视角，隐藏圆点避免遮挡网格
     state.auto = false
     if (btnAuto) btnAuto.classList.remove('on')
+    if (dotsEl) dotsEl.style.display = 'none'
     state.curY = state.tgtY = state.baseY
     state.curX = state.tgtX = state.baseX
     pivot.rotation.y = state.curY; pivot.rotation.x = state.curX
+    if (location.hash === '#pick') {
+      // 只提供 __pickAt，不画网格；标定辅助：window.__pickAt(clientX, clientY) 返回包围盒分数（fx, fy, fz）
+      window.__pickAt = makePickAt()
+      return
+    }
     var grp = new T.Group()
     function ln(a, b, color) {
       var g = new T.BufferGeometry().setFromPoints([frac(a[0], a[1], 0.5), frac(b[0], b[1], 0.5)])
@@ -287,13 +309,17 @@
       grp.add(ln([0, t], [1, t], c))
     }
     pivot.add(grp)
-    // 标定辅助：window.__pickAt(clientX, clientY) 返回点击处的包围盒分数（fx, fy, fz）
-    window.__pickAt = function (cx, cy) {
+    window.__pickAt = makePickAt(grp)
+  }
+
+  // 标定辅助：window.__pickAt(clientX, clientY) 返回点击处的包围盒分数（fx, fy, fz）
+  function makePickAt(ignore) {
+    return function (cx, cy) {
       var r = viewport.getBoundingClientRect()
       var ndc = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1)
       var rc = new T.Raycaster()
       rc.setFromCamera(ndc, camera)
-      var targets = pivot.children.filter(function (c) { return c !== grp && c !== rulerGrp })
+      var targets = pivot.children.filter(function (c) { return c !== ignore && c !== rulerGrp })
       var hits = rc.intersectObjects(targets, true)
       if (!hits.length) return null
       var p = pivot.worldToLocal(hits[0].point.clone())
@@ -314,6 +340,10 @@
     state.idx = i
     state.activePart = null
     state.ruler = false
+    // 单个模型可覆盖初始俯仰/偏转角（同一页里平面叶片与竖立植株需要的取景不同）
+    var v0 = VARIANTS[i]
+    state.baseY = v0.baseY == null ? DEF_BASE_Y : v0.baseY
+    state.baseX = v0.baseX == null ? DEF_BASE_X : v0.baseX
     if (btnRuler) btnRuler.classList.remove('on')
     renderTabs()
     renderPanel()
@@ -326,13 +356,31 @@
       pivot.add(inner)
       bounds = inner.userData.box
       var v = VARIANTS[i]
-      ;(v.parts || []).forEach(function (p) {
-        p._pos = frac(p.fx, p.fy, p.fz == null ? 0.5 : p.fz)
-      })
+      if (v.autoStages) {
+        var anchors = inner.userData.stageAnchors || {}
+        ;(v.parts || []).forEach(function (p, k) {
+          var a = anchors[k + 1]
+          p._pos = a ? a.clone() : frac(p.fx == null ? 0.5 : p.fx, p.fy == null ? 0.95 : p.fy, p.fz == null ? 0.5 : p.fz)
+        })
+      } else {
+        ;(v.parts || []).forEach(function (p) {
+          p._pos = frac(p.fx, p.fy, p.fz == null ? 0.5 : p.fz)
+        })
+      }
       makeDots(v)
       buildRuler(v)
       buildDebugGrid()
-      camera.position.z = v.camDist || cfg.camDist || 3.05
+      var dist = v.camDist || cfg.camDist || 3.05
+      if (cfg.autoFit && !v.camDist) {
+        // 按模型归一化后的包围盒与视口比例自动取景，避免高秆作物/横向多阶段被裁切
+        var s = inner.userData.size
+        var aspect = (viewport.clientWidth || 1) / (viewport.clientHeight || 1)
+        var half = Math.tan((cfg.fov || 30) * Math.PI / 360)
+        var spanW = Math.max(s.x, s.z) * 1.08
+        var need = Math.max(s.y, spanW / aspect) * 1.16
+        dist = need / (2 * half)
+      }
+      camera.position.z = dist
       camera.updateMatrixWorld(true)
       loadingEl.style.display = 'none'
       report()

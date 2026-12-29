@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>植物器官 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Leaf / Tulip / Acorn / Pine Cone”。切换标签看叶、花、果实（坚果）与球果的形态结构；点击圆点或词条看各部位的位置与功能。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/leaf.js"></script>
+<script src="./vendor/models/tulip.js"></script>
+<script src="./vendor/models/acorn.js"></script>
+<script src="./vendor/models/pinecone.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 2.95,
+  "baseY": 0,
+  "baseX": 0,
+  "defaultView": "front",
+  "views": [
+    {
+      "id": "front",
+      "label": "正视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "俯视",
+      "y": 0,
+      "x": 1.05,
+      "auto": false
+    },
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.38,
+      "x": 0.32,
+      "auto": true
+    }
+  ],
+  "sway": 0.16,
+  "variants": [
+    {
+      "tab": "叶",
+      "var": "AGR_MODEL_LEAF",
+      "baseX": 1.1,
+      "camDist": 2.75,
+      "name": "叶",
+      "sub": "叶的形态结构 · 3D 模型",
+      "intro": "叶是植物进行光合作用和蒸腾作用的主要器官，由叶片、叶脉和叶柄组成。模型为一组落叶，标注其中一枚典型叶片。",
+      "parts": [
+        {
+          "id": "blade",
+          "label": "叶片",
+          "fx": 0.761,
+          "fy": 0.257,
+          "fz": 0.289,
+          "desc": "叶片（叶身）扁平而薄，增大受光面积，是光合作用和蒸腾作用的主要场所。"
+        },
+        {
+          "id": "vein",
+          "label": "叶脉",
+          "fx": 0.687,
+          "fy": 0.162,
+          "fz": 0.364,
+          "desc": "叶片中的维管束及其周围组织；主脉、侧脉分级分支，输导水分和无机盐（导管）以及有机物（筛管），并使叶片展开。"
+        },
+        {
+          "id": "tip",
+          "label": "叶尖",
+          "fx": 0.79,
+          "fy": 0.697,
+          "fz": 0.189,
+          "desc": "叶片顶端，有渐尖、尾尖、钝圆、凹缺等类型，是叶的形态描述与植物识别的依据之一。"
+        },
+        {
+          "id": "margin",
+          "label": "叶缘",
+          "fx": 0.977,
+          "fy": 0.849,
+          "fz": 0.336,
+          "desc": "叶片边缘；全缘、锯齿状、掌状裂（如图中枫叶）等形态是植物分类的重要特征。"
+        }
+      ]
+    },
+    {
+      "tab": "郁金香",
+      "var": "AGR_MODEL_TULIP",
+      "baseX": 0.02,
+      "camDist": 3.55,
+      "name": "郁金香",
+      "sub": "植株形态 · 3D 模型",
+      "intro": "郁金香是百合科多年生草本，具地下鳞茎；叶基生、带状，花单生茎顶，花被片 6 枚，雄蕊 6 枚，雌蕊 1 枚。模型为一束切花，标注其中一支。",
+      "parts": [
+        {
+          "id": "flower",
+          "label": "花",
+          "fx": 0.615,
+          "fy": 0.91,
+          "fz": 0.655,
+          "desc": "郁金香花单生茎顶；花被片 6 枚排成两轮（外轮 3、内轮 3），雄蕊 6 枚，雌蕊 1 枚、子房上位。"
+        },
+        {
+          "id": "stem",
+          "label": "花茎",
+          "fx": 0.64,
+          "fy": 0.371,
+          "fz": 0.646,
+          "desc": "花茎圆柱形、直立，表面被蜡质白粉；切花生产要求花茎挺直、长度一致。"
+        },
+        {
+          "id": "leaf",
+          "label": "叶",
+          "fx": 0.495,
+          "fy": 0.126,
+          "fz": 0.68,
+          "desc": "叶基生，带状至披针形，肉质，表面被蜡质白粉呈灰绿色，基部鞘状抱茎。"
+        }
+      ]
+    },
+    {
+      "tab": "橡子",
+      "var": "AGR_MODEL_ACORN",
+      "baseX": 0.62,
+      "camDist": 2.8,
+      "name": "橡子",
+      "sub": "壳斗科 · 坚果与壳斗 · 3D 模型",
+      "intro": "橡子是栎属植物的坚果，基部有由总苞发育而成的壳斗（杯状），是壳斗科的重要识别特征。模型为多枚橡子组合，标注其中一枚。",
+      "parts": [
+        {
+          "id": "nut",
+          "label": "坚果（橡子）",
+          "fx": 0.875,
+          "fy": 0.484,
+          "fz": 0.449,
+          "desc": "坚果是干果的一种，果皮坚硬、不开裂，内含一粒种子；橡子富含淀粉。"
+        },
+        {
+          "id": "cupule",
+          "label": "壳斗",
+          "fx": 0.957,
+          "fy": 0.843,
+          "fz": 0.364,
+          "desc": "壳斗（杯状总苞）由总苞发育而成，包被坚果基部；是壳斗科（栎属、栗属等）的重要识别特征。"
+        },
+        {
+          "id": "scar",
+          "label": "果脐",
+          "fx": 0.896,
+          "fy": 0.712,
+          "fz": 0.419,
+          "desc": "坚果基部与壳斗相连处的疤痕，称果脐；壳斗脱落后留下圆形着生痕。"
+        },
+        {
+          "id": "cupwall",
+          "label": "壳斗外壁",
+          "fx": 0.624,
+          "fy": 0.887,
+          "fz": 0.67,
+          "desc": "壳斗外壁由覆瓦状排列的鳞片（苞片）构成，鳞片的排列与形态是壳斗分类的依据之一。"
+        }
+      ]
+    },
+    {
+      "tab": "松果",
+      "var": "AGR_MODEL_PINECONE",
+      "baseX": 0.12,
+      "camDist": 3.05,
+      "name": "松果",
+      "sub": "松科 · 雌球果 · 3D 模型",
+      "intro": "松的雌球果由多数种鳞螺旋排列在球果轴上组成，种子着生于种鳞腹面基部，成熟时种鳞张开散出种子。",
+      "parts": [
+        {
+          "id": "cone",
+          "label": "球果",
+          "fx": 0.216,
+          "fy": 0.898,
+          "fz": 0.84,
+          "desc": "松科植物的雌球果（球花受精后发育而成）由多数种鳞螺旋排列在球果轴上组成；成熟时种鳞张开，散出带翅种子。"
+        },
+        {
+          "id": "scale",
+          "label": "种鳞",
+          "fx": 0.195,
+          "fy": 0.557,
+          "fz": 0.961,
+          "desc": "种鳞木质，种子着生于种鳞腹面（近轴面）基部；成熟时种鳞开张，种子脱出。"
+        },
+        {
+          "id": "shield",
+          "label": "鳞盾",
+          "fx": 0.232,
+          "fy": 0.684,
+          "fz": 0.858,
+          "desc": "种鳞顶端露出球果表面的部分，膨大加厚成菱形或多角形的鳞盾；鳞盾中央的突起为鳞脐。"
+        },
+        {
+          "id": "base",
+          "label": "球果基部",
+          "fx": 0.183,
+          "fy": 0.158,
+          "fz": 0.864,
+          "desc": "球果基部较窄，借短柄着生于枝上，与球果近轴端相连。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水生经济动物 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Crab / Lobster / Octopus / Sea Turtle / Jellyfish / Dolphin / Clownfish”。切换标签看甲壳类、头足类、爬行类、刺胞动物、海洋哺乳类与鱼类的形态；点击圆点或词条看各部位的位置与功能。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/crab.js"></script>
+<script src="./vendor/models/lobster.js"></script>
+<script src="./vendor/models/octopus.js"></script>
+<script src="./vendor/models/seaturtle.js"></script>
+<script src="./vendor/models/jellyfish.js"></script>
+<script src="./vendor/models/dolphin.js"></script>
+<script src="./vendor/models/clownfish.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 3.05,
+  "baseY": -0.32,
+  "baseX": -0.06,
+  "defaultView": "obl",
+  "views": [
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.32,
+      "x": -0.06,
+      "auto": true
+    },
+    {
+      "id": "side",
+      "label": "侧视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "背视",
+      "y": 0,
+      "x": 1.25,
+      "auto": false
+    }
+  ],
+  "variants": [
+    {
+      "tab": "蟹",
+      "var": "AGR_MODEL_CRAB",
+      "camDist": 2.25,
+      "name": "蟹",
+      "sub": "甲壳纲 · 十足目 · 3D 模型",
+      "intro": "蟹的头胸部发达，背覆头胸甲，腹部退化并折贴在头胸甲腹面；有 1 对螯足和 4 对步足。",
+      "parts": [
+        {
+          "id": "carapace",
+          "label": "头胸甲",
+          "fx": 0.749,
+          "fy": 0.697,
+          "fz": 0.798,
+          "desc": "头胸部背面坚硬的甲壳，钙化程度高；前缘有额齿、侧缘有齿，形状是种类鉴定的重要依据。"
+        },
+        {
+          "id": "claw",
+          "label": "螯足",
+          "fx": 0.346,
+          "fy": 0.403,
+          "fz": 0.917,
+          "desc": "第 1 对胸足，末端为螯（钳），用于捕食、防御和求偶。"
+        },
+        {
+          "id": "leg",
+          "label": "步足",
+          "fx": 0.621,
+          "fy": 0.279,
+          "fz": 0.989,
+          "desc": "第 2～5 对胸足，用于爬行；部分种类末对步足特化为游泳足。"
+        },
+        {
+          "id": "eye",
+          "label": "眼",
+          "fx": 0.619,
+          "fy": 0.576,
+          "fz": 0.857,
+          "desc": "具柄复眼，可转动和伸缩，眼柄末端为复眼。"
+        }
+      ]
+    },
+    {
+      "tab": "龙虾",
+      "var": "AGR_MODEL_LOBSTER",
+      "camDist": 2.2,
+      "name": "龙虾",
+      "sub": "甲壳纲 · 十足目 · 3D 模型",
+      "intro": "龙虾体呈圆筒形，头胸甲坚硬，触角发达，第 1 对步足为强大的螯足，腹部发达，末端为尾扇。",
+      "parts": [
+        {
+          "id": "claw",
+          "label": "螯足",
+          "fx": 0.208,
+          "fy": 0.262,
+          "fz": 0.879,
+          "desc": "第 1 对步足特化为强大的螯，用于捕食、防御和争斗。"
+        },
+        {
+          "id": "antenna",
+          "label": "触角",
+          "fx": 0.335,
+          "fy": 0.898,
+          "fz": 0.386,
+          "desc": "头部有 2 对触角，第 2 触角特别发达，是重要的触觉和化学感受器官。"
+        },
+        {
+          "id": "carapace",
+          "label": "头胸甲",
+          "fx": 0.464,
+          "fy": 0.555,
+          "fz": 0.635,
+          "desc": "覆盖头胸部背面的坚硬甲壳，保护内脏；前端有额剑。"
+        },
+        {
+          "id": "leg",
+          "label": "步足",
+          "fx": 0.675,
+          "fy": 0.103,
+          "fz": 0.888,
+          "desc": "胸部有 5 对步足（十足目），用于爬行和捕食。"
+        },
+        {
+          "id": "abdomen",
+          "label": "腹部",
+          "fx": 0.722,
+          "fy": 0.326,
+          "fz": 0.531,
+          "desc": "腹部由 6 节组成，肌肉发达；腹部快速弯曲可弹跳后退、逃避敌害。"
+        },
+        {
+          "id": "tailfan",
+          "label": "尾扇",
+          "fx": 0.934,
+          "fy": 0.263,
+          "fz": 0.598,
+          "desc": "由尾节和尾肢组成，与腹部配合完成弹跳逃逸。"
+        }
+      ]
+    },
+    {
+      "tab": "章鱼",
+      "var": "AGR_MODEL_OCTOPUS",
+      "camDist": 2.65,
+      "name": "章鱼",
+      "sub": "头足纲 · 八腕目 · 3D 模型",
+      "intro": "章鱼身体分头、足和胴部；胴部呈囊状，头侧有发达的眼，口周围有 8 条腕，腕内侧具吸盘。",
+      "parts": [
+        {
+          "id": "mantle",
+          "label": "胴部",
+          "fx": 0.815,
+          "fy": 0.584,
+          "fz": 0.624,
+          "desc": "胴部（外套膜）呈囊状，内含外套腔、鳃和内脏团；外套膜收缩经漏斗喷水产生反冲，是主要运动方式。"
+        },
+        {
+          "id": "eye",
+          "label": "眼",
+          "fx": 0.518,
+          "fy": 0.711,
+          "fz": 0.595,
+          "desc": "头侧有 1 对发达的眼，结构与脊椎动物眼相似但并非同源，属趋同进化。"
+        },
+        {
+          "id": "arm",
+          "label": "腕",
+          "fx": 0.319,
+          "fy": 0.101,
+          "fz": 0.779,
+          "desc": "口周围有 8 条腕（八腕目），肌肉发达，可弯曲、抓握物体和爬行。"
+        },
+        {
+          "id": "sucker",
+          "label": "吸盘",
+          "fx": 0.532,
+          "fy": 0.16,
+          "fz": 0.702,
+          "desc": "腕内侧排列的盘状结构，用于吸附和运动，并分布大量化学感受器。"
+        }
+      ]
+    },
+    {
+      "tab": "海龟",
+      "var": "AGR_MODEL_SEATURTLE",
+      "camDist": 2.8,
+      "name": "海龟",
+      "sub": "爬行纲 · 龟鳖目 · 3D 模型",
+      "intro": "海龟背覆坚硬的背甲，腹面为腹甲；四肢演化为桨状鳍足，适于海洋中游泳，尾短。",
+      "parts": [
+        {
+          "id": "shell",
+          "label": "背甲",
+          "fx": 0.597,
+          "fy": 0.77,
+          "fz": 0.682,
+          "desc": "由脊椎骨、肋骨与角质盾片愈合而成，坚固而略扁平，呈流线型，利于游泳。"
+        },
+        {
+          "id": "head",
+          "label": "头部",
+          "fx": 0.955,
+          "fy": 0.608,
+          "fz": 0.754,
+          "desc": "头较大，覆角质鳞片，不能缩入壳内（与多数陆龟、淡水龟不同）。"
+        },
+        {
+          "id": "foreflip",
+          "label": "前肢",
+          "fx": 0.373,
+          "fy": 0.237,
+          "fz": 0.897,
+          "desc": "前肢特化为长而扁的鳍状肢，是主要划水推进器官。"
+        },
+        {
+          "id": "hindflip",
+          "label": "后肢",
+          "fx": 0.821,
+          "fy": 0.614,
+          "fz": 0.641,
+          "desc": "后肢呈鳍状，用于掌握方向和辅助推进。"
+        },
+        {
+          "id": "belly",
+          "label": "腹甲",
+          "fx": 0.6,
+          "fy": 0.449,
+          "fz": 0.696,
+          "desc": "腹面较薄的骨质甲板；腹甲与背甲之间由甲桥相连。"
+        }
+      ]
+    },
+    {
+      "tab": "水母",
+      "var": "AGR_MODEL_JELLYFISH",
+      "camDist": 3.5,
+      "name": "水母",
+      "sub": "刺胞动物 · 钵水母纲 · 3D 模型",
+      "intro": "水母躯体呈伞状，称伞部；伞缘垂有触手，伞下中央有口和口腕，触手上有刺细胞，可用于捕食和防御。",
+      "parts": [
+        {
+          "id": "bell",
+          "label": "伞部",
+          "fx": 0.613,
+          "fy": 0.788,
+          "fz": 0.922,
+          "desc": "伞部（伞盖）由中胶层和内、外胚层构成，内含胃腔和辐管；伞部收缩排水可推动身体运动。"
+        },
+        {
+          "id": "margin",
+          "label": "伞缘",
+          "fx": 0.039,
+          "fy": 0.735,
+          "fz": 0.496,
+          "desc": "伞部边缘，常有缘瓣和感觉器（平衡囊、触手囊）。"
+        },
+        {
+          "id": "oralarm",
+          "label": "口腕",
+          "fx": 0.648,
+          "fy": 0.451,
+          "fz": 0.958,
+          "desc": "伞下中央口周围下垂的粗大腕状结构，用于摄取食物并送入口中。"
+        },
+        {
+          "id": "tentacle",
+          "label": "触手",
+          "fx": 0.549,
+          "fy": 0.097,
+          "fz": 0.503,
+          "desc": "伞缘下垂的细长触手，密布刺细胞；刺丝囊受刺激射出刺丝和毒素，用于捕食和防御。"
+        }
+      ]
+    },
+    {
+      "tab": "海豚",
+      "var": "AGR_MODEL_DOLPHIN",
+      "camDist": 2.5,
+      "name": "海豚",
+      "sub": "哺乳纲 · 鲸目 · 3D 模型",
+      "intro": "海豚是水生哺乳动物，体呈流线型；前肢为鳍状，后肢退化，背有背鳍，尾端为水平的尾鳍；头顶有呼吸孔，胎生哺乳。",
+      "parts": [
+        {
+          "id": "beak",
+          "label": "吻（喙）",
+          "fx": 0.045,
+          "fy": 0.479,
+          "fz": 0.568,
+          "desc": "上下颌向前延伸形成喙状吻，口内有齿，用于捕食鱼类和头足类。"
+        },
+        {
+          "id": "melon",
+          "label": "额隆",
+          "fx": 0.116,
+          "fy": 0.615,
+          "fz": 0.647,
+          "desc": "前额隆起的脂肪组织，用于聚焦声波，是齿鲸类回声定位的重要结构。"
+        },
+        {
+          "id": "blowhole",
+          "label": "呼吸孔",
+          "fx": 0.16,
+          "fy": 0.722,
+          "fz": 0.586,
+          "desc": "位于头顶的单一呼吸孔（由鼻孔演化而来）；浮出水面时喷气换气。"
+        },
+        {
+          "id": "dorsal",
+          "label": "背鳍",
+          "fx": 0.55,
+          "fy": 0.789,
+          "fz": 0.549,
+          "desc": "背部中央的鳍，用于保持身体平衡、辅助转向。"
+        },
+        {
+          "id": "pectoral",
+          "label": "胸鳍",
+          "fx": 0.286,
+          "fy": 0.197,
+          "fz": 0.86,
+          "desc": "前肢特化为扁平的鳍状肢，内部保留指骨；用于平衡和转向。"
+        },
+        {
+          "id": "tail",
+          "label": "尾鳍",
+          "fx": 0.927,
+          "fy": 0.264,
+          "fz": 0.715,
+          "desc": "尾端水平扩展的尾鳍，上下摆动产生强大推进力（与鱼类垂直尾鳍不同）。"
+        }
+      ]
+    },
+    {
+      "tab": "小丑鱼",
+      "var": "AGR_MODEL_CLOWNFISH",
+      "camDist": 2.7,
+      "name": "小丑鱼",
+      "sub": "硬骨鱼纲 · 雀鲷科 · 3D 模型",
+      "intro": "小丑鱼体侧扁，体表具 3 条白色横带；背鳍分硬棘部和软条部，尾鳍圆形，与海葵共生。",
+      "parts": [
+        {
+          "id": "eye",
+          "label": "眼",
+          "fx": 0.109,
+          "fy": 0.554,
+          "fz": 0.682,
+          "desc": "位于头部两侧，视觉发达，便于发现食物和敌害。"
+        },
+        {
+          "id": "mouth",
+          "label": "口",
+          "fx": 0.05,
+          "fy": 0.457,
+          "fz": 0.64,
+          "desc": "位于吻端，口较小，以小型浮游生物和藻类为食。"
+        },
+        {
+          "id": "dorsal",
+          "label": "背鳍",
+          "fx": 0.326,
+          "fy": 0.854,
+          "fz": 0.523,
+          "desc": "分硬棘部和软条部；前端硬棘可竖起防御，棘条数目是鱼类分类指标。"
+        },
+        {
+          "id": "pectoral",
+          "label": "胸鳍",
+          "fx": 0.566,
+          "fy": 0.284,
+          "fz": 0.527,
+          "desc": "位于鳃盖后方的体侧，用于缓慢游动、悬停和精确转向。"
+        },
+        {
+          "id": "tailfin",
+          "label": "尾鳍",
+          "fx": 0.862,
+          "fy": 0.445,
+          "fz": 0.52,
+          "desc": "尾鳍圆形，是主要推进鳍，鳍式是鱼类分类的重要依据。"
+        },
+        {
+          "id": "band",
+          "label": "白带",
+          "fx": 0.478,
+          "fy": 0.571,
+          "fz": 0.651,
+          "desc": "体表有 3 条白色横带、边缘镶黑，是眼斑双锯鱼（公子小丑鱼）的典型特征。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>

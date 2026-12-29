@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>其他畜禽外貌 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Horse / Goat / Rabbit / Donkey / Buffalo / Swan”。切换标签看马、山羊、兔、驴、野牛、天鹅的外貌部位；点击圆点或词条看各部位的位置与鉴定要点。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/horse.js"></script>
+<script src="./vendor/models/goat.js"></script>
+<script src="./vendor/models/rabbit.js"></script>
+<script src="./vendor/models/donkey.js"></script>
+<script src="./vendor/models/buffalo.js"></script>
+<script src="./vendor/models/swan.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 3.05,
+  "baseY": -0.32,
+  "baseX": -0.06,
+  "defaultView": "obl",
+  "views": [
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.32,
+      "x": -0.06,
+      "auto": true
+    },
+    {
+      "id": "side",
+      "label": "侧视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "背视",
+      "y": 0,
+      "x": 1.25,
+      "auto": false
+    }
+  ],
+  "variants": [
+    {
+      "tab": "马",
+      "var": "AGR_MODEL_HORSE",
+      "name": "马",
+      "sub": "外貌部位 · 3D 模型",
+      "intro": "马的外貌鉴定按头、颈、鬐甲、背腰、尻、胸腹、四肢和尾等部位观察；要求头清秀、颈长而斜，背腰平直，四肢端正。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.139,
+          "fy": 0.763,
+          "fz": 1.018,
+          "desc": "马头要清秀、干燥，额宽、眼大、鼻孔大，面部血管明显；口裂大小适中。"
+        },
+        {
+          "id": "neck",
+          "label": "颈",
+          "fx": 0.322,
+          "fy": 0.702,
+          "fz": 1,
+          "desc": "颈长而斜，肌肉发达，与肩结合良好；颈薄而长多为骑乘型倾向。"
+        },
+        {
+          "id": "withers",
+          "label": "鬐甲",
+          "fx": 0.455,
+          "fy": 0.724,
+          "fz": 0.698,
+          "desc": "鬐甲是体高测量的骨性标志，要求高出背线、宽而厚，与肩部衔接良好。"
+        },
+        {
+          "id": "back",
+          "label": "背",
+          "fx": 0.66,
+          "fy": 0.669,
+          "fz": 0.566,
+          "desc": "背要短、宽、平直，与腰结合良好；弓背或凹背均为缺点。"
+        },
+        {
+          "id": "rump",
+          "label": "尻",
+          "fx": 0.856,
+          "fy": 0.616,
+          "fz": 0.444,
+          "desc": "尻要长、宽、圆，肌肉丰满，与后肢发达程度和推进力相关。"
+        },
+        {
+          "id": "chest",
+          "label": "胸",
+          "fx": 0.39,
+          "fy": 0.505,
+          "fz": 1.079,
+          "desc": "胸要宽而深，前胸突出；胸围是重要体尺指标（挽用马胸围尤大）。"
+        },
+        {
+          "id": "belly",
+          "label": "腹",
+          "fx": 0.622,
+          "fy": 0.427,
+          "fz": 0.645,
+          "desc": "腹要充实、不下垂，腹线平直；腹围过大提示过肥或腹水。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.909,
+          "fy": 0.346,
+          "fz": -0.025,
+          "desc": "尾由尾椎、尾肌和尾毛组成，摆动可驱赶蚊蝇；尾毛和尾型是品种外貌特征之一。"
+        },
+        {
+          "id": "foreleg",
+          "label": "前肢",
+          "fx": 0.386,
+          "fy": 0.234,
+          "fz": 0.891,
+          "desc": "前肢要直立、端正，肩、臂、前臂、掌、系、蹄各段比例协调，系部倾斜适度。"
+        },
+        {
+          "id": "hindleg",
+          "label": "后肢",
+          "fx": 0.804,
+          "fy": 0.394,
+          "fz": 0.848,
+          "desc": "后肢肌肉发达，飞节角度适中，蹄质坚实；后肢是推进马匹前进的主要动力。"
+        }
+      ]
+    },
+    {
+      "tab": "山羊",
+      "var": "AGR_MODEL_GOAT",
+      "camDist": 3.2,
+      "name": "山羊",
+      "sub": "外貌部位 · 3D 模型",
+      "intro": "山羊体躯较紧凑，头呈三角形，耳直立或下垂，颌下有须，四肢结实，适于放牧。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.082,
+          "fy": 0.696,
+          "fz": 0.788,
+          "desc": "山羊头呈三角形，额宽，鼻梁平直或微凹，眼大而圆，颌下有须。"
+        },
+        {
+          "id": "horn",
+          "label": "角",
+          "fx": 0.266,
+          "fy": 0.938,
+          "fz": 0.731,
+          "desc": "山羊角多呈镰刀形向后弯曲；角的有无、长短与形状是品种特征。"
+        },
+        {
+          "id": "neck",
+          "label": "颈",
+          "fx": 0.198,
+          "fy": 0.657,
+          "fz": 0.783,
+          "desc": "颈较长而薄，与头、肩结合良好；肉用山羊颈较短厚。"
+        },
+        {
+          "id": "withers",
+          "label": "鬐甲",
+          "fx": 0.335,
+          "fy": 0.616,
+          "fz": 0.83,
+          "desc": "颈背交界处，略隆起；山羊鬐甲较窄。"
+        },
+        {
+          "id": "back",
+          "label": "背",
+          "fx": 0.573,
+          "fy": 0.546,
+          "fz": 0.838,
+          "desc": "背腰平直，长而宽；背长与体躯容积和产肉性能有关。"
+        },
+        {
+          "id": "rump",
+          "label": "尻",
+          "fx": 0.85,
+          "fy": 0.497,
+          "fz": 0.769,
+          "desc": "尻短而稍斜，是肉用山羊产肉的重要部位。"
+        },
+        {
+          "id": "chest",
+          "label": "胸",
+          "fx": 0.295,
+          "fy": 0.442,
+          "fz": 0.932,
+          "desc": "胸宽而深，胸围大，为心肺提供充足空间。"
+        },
+        {
+          "id": "belly",
+          "label": "腹",
+          "fx": 0.575,
+          "fy": 0.291,
+          "fz": 0.855,
+          "desc": "腹大而充实、不下垂，适应采食粗饲料（草食反刍家畜）。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.92,
+          "fy": 0.575,
+          "fz": 0.591,
+          "desc": "尾短小而直立（多向上翘），形态因品种而异。"
+        },
+        {
+          "id": "leg",
+          "label": "四肢",
+          "fx": 0.349,
+          "fy": 0.078,
+          "fz": 0.728,
+          "desc": "四肢结实、端正，蹄质坚实，适于登山放牧。"
+        }
+      ]
+    },
+    {
+      "tab": "兔",
+      "var": "AGR_MODEL_RABBIT",
+      "camDist": 3.45,
+      "name": "兔",
+      "sub": "外貌部位 · 3D 模型",
+      "intro": "家兔头小而清秀，耳长而灵活，眼大而圆，胸宽，背腰平直，后肢发达，善跳跃。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.153,
+          "fy": 0.634,
+          "fz": 0.784,
+          "desc": "头小而清秀，额宽，嘴突；公兔头较粗圆，母兔头较清秀。"
+        },
+        {
+          "id": "ear",
+          "label": "耳",
+          "fx": 0.341,
+          "fy": 0.877,
+          "fz": 0.782,
+          "desc": "耳长而大，血管明显，可灵活转动以收集声音和散热；耳长与品种有关。"
+        },
+        {
+          "id": "eye",
+          "label": "眼",
+          "fx": 0.152,
+          "fy": 0.712,
+          "fz": 0.696,
+          "desc": "眼大而圆，位于头部两侧，单眼视野约 180°，视野广。"
+        },
+        {
+          "id": "chest",
+          "label": "胸",
+          "fx": 0.237,
+          "fy": 0.368,
+          "fz": 0.858,
+          "desc": "胸宽而深，胸围大，说明心肺发育良好。"
+        },
+        {
+          "id": "back",
+          "label": "背",
+          "fx": 0.56,
+          "fy": 0.369,
+          "fz": 0.889,
+          "desc": "背腰平直、宽阔，与后躯衔接良好；弓背或下凹为缺点。"
+        },
+        {
+          "id": "hindleg",
+          "label": "后肢",
+          "fx": 0.702,
+          "fy": 0.17,
+          "fz": 0.847,
+          "desc": "后肢发达有力，善跳跃；后躯肌肉丰满，与产肉性能有关。"
+        },
+        {
+          "id": "foreleg",
+          "label": "前肢",
+          "fx": 0.24,
+          "fy": 0.056,
+          "fz": 0.681,
+          "desc": "前肢较细短，站立时支撑前躯；脚底被毛。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.843,
+          "fy": 0.108,
+          "fz": 0.644,
+          "desc": "尾短，密生绒毛，一般下垂或略上翘。"
+        }
+      ]
+    },
+    {
+      "tab": "驴",
+      "var": "AGR_MODEL_DONKEY",
+      "camDist": 3.25,
+      "name": "驴",
+      "sub": "外貌部位 · 3D 模型",
+      "intro": "驴头大耳长，颈部薄而长，鬐甲低，背腰短而坚实，尻宽而平，四肢细长，蹄小而坚实。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.094,
+          "fy": 0.615,
+          "fz": 0.208,
+          "desc": "驴头大而长，额宽，鼻梁平直；口裂深度适中。"
+        },
+        {
+          "id": "ears",
+          "label": "耳",
+          "fx": 0.14,
+          "fy": 0.914,
+          "fz": 0.295,
+          "desc": "耳长而大，直立灵活，是驴最显著的外貌特征。"
+        },
+        {
+          "id": "neck",
+          "label": "颈",
+          "fx": 0.253,
+          "fy": 0.745,
+          "fz": 0.228,
+          "desc": "颈薄而长，肌肉不发达，鬐甲低而窄。"
+        },
+        {
+          "id": "rump",
+          "label": "尻",
+          "fx": 0.792,
+          "fy": 0.572,
+          "fz": 0.942,
+          "desc": "尻宽而平，肌肉发达，与挽力有关。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.961,
+          "fy": 0.359,
+          "fz": 0.993,
+          "desc": "尾细长，尾帚毛少而短（与马发达的尾帚不同）。"
+        },
+        {
+          "id": "foreleg",
+          "label": "前肢",
+          "fx": 0.467,
+          "fy": 0.066,
+          "fz": 0.368,
+          "desc": "四肢细长，肢势端正，蹄小而坚硬。"
+        },
+        {
+          "id": "hindleg",
+          "label": "后肢",
+          "fx": 0.816,
+          "fy": 0.185,
+          "fz": 0.861,
+          "desc": "后肢肌肉发达，飞节低；蹄质坚实耐磨，适于山地驮运。"
+        }
+      ]
+    },
+    {
+      "tab": "野牛",
+      "var": "AGR_MODEL_BUFFALO",
+      "camDist": 3.2,
+      "name": "野牛",
+      "sub": "牛科 · 野牛属 · 3D 模型",
+      "intro": "野牛体躯粗壮，头大而低，肩部隆起成肩峰，前躯被毛长而密，后躯较短，四肢粗壮；耐寒，善奔跑。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.117,
+          "fy": 0.577,
+          "fz": 0.885,
+          "desc": "头大而低垂，额宽，面部被浓密卷毛；以草为食，冬季能用头拱开积雪采食。"
+        },
+        {
+          "id": "horn",
+          "label": "角",
+          "fx": 0.198,
+          "fy": 0.786,
+          "fz": 0.965,
+          "desc": "角短而粗，向上、向内弯曲；雄牛角较雌牛粗大。"
+        },
+        {
+          "id": "shoulder",
+          "label": "肩峰",
+          "fx": 0.467,
+          "fy": 0.904,
+          "fz": 0.729,
+          "desc": "肩部隆起形成高大的肩峰，是前躯最高点；前躯明显高于后躯。"
+        },
+        {
+          "id": "back",
+          "label": "背",
+          "fx": 0.736,
+          "fy": 0.632,
+          "fz": 0.85,
+          "desc": "背腰向后倾斜，后躯较窄小；与厚重的前躯长毛形成对比。"
+        },
+        {
+          "id": "belly",
+          "label": "腹",
+          "fx": 0.472,
+          "fy": 0.282,
+          "fz": 0.764,
+          "desc": "腹大而圆，容纳发达的复胃（瘤胃等）以消化粗纤维。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.974,
+          "fy": 0.514,
+          "fz": 0.7,
+          "desc": "尾细长，末端有毛丛，用于驱赶蚊蝇。"
+        },
+        {
+          "id": "foreleg",
+          "label": "前肢",
+          "fx": 0.409,
+          "fy": 0.116,
+          "fz": 0.739,
+          "desc": "前肢粗壮，前躯发达，肩部肌肉厚重。"
+        },
+        {
+          "id": "hindleg",
+          "label": "后肢",
+          "fx": 0.795,
+          "fy": 0.031,
+          "fz": 0.371,
+          "desc": "后肢较短，肌肉发达；蹄宽大坚硬，善奔走。"
+        }
+      ]
+    },
+    {
+      "tab": "天鹅",
+      "var": "AGR_MODEL_SWAN",
+      "camDist": 3.3,
+      "name": "天鹅",
+      "sub": "游禽外貌 · 3D 模型",
+      "intro": "天鹅体大而颈长，喙扁而宽、基部有肉瘤，被羽洁白；腿短而靠后，脚具蹼，善游泳。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.242,
+          "fy": 0.903,
+          "fz": 0.573,
+          "desc": "头小而圆，被羽；眼小，位于头侧。"
+        },
+        {
+          "id": "beak",
+          "label": "喙",
+          "fx": 0.106,
+          "fy": 0.872,
+          "fz": 0.549,
+          "desc": "喙扁而宽，基部有黑色肉瘤（疣鼻天鹅），呈橙红色；适于滤食水草和藻类。"
+        },
+        {
+          "id": "neck",
+          "label": "颈",
+          "fx": 0.241,
+          "fy": 0.659,
+          "fz": 0.561,
+          "desc": "颈细长，游泳时呈 S 形弯曲；颈椎数目多（约 23 枚），十分灵活。"
+        },
+        {
+          "id": "body",
+          "label": "躯干",
+          "fx": 0.628,
+          "fy": 0.429,
+          "fz": 0.823,
+          "desc": "躯干丰满呈船形，被羽洁白厚密；尾脂腺发达，分泌油脂涂抹羽毛以防水。"
+        },
+        {
+          "id": "wing",
+          "label": "翅",
+          "fx": 0.652,
+          "fy": 0.486,
+          "fz": 0.773,
+          "desc": "翼羽发达，飞翔能力强；飞羽排列紧密，展开时形成宽阔翼面。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.945,
+          "fy": 0.288,
+          "fz": 0.64,
+          "desc": "尾短，尾羽 18～24 枚，游泳时用于调整方向。"
+        },
+        {
+          "id": "foot",
+          "label": "脚",
+          "fx": 0.408,
+          "fy": 0.102,
+          "fz": 0.744,
+          "desc": "腿短而靠后，三趾间具蹼（第四趾小而不着蹼），善游泳，陆上行走较笨拙。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>

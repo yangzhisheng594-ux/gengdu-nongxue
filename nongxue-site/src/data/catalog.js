@@ -11,7 +11,7 @@ export const COURSES = {
       english: 'Agri Model Atlas',
       subtitle: '3D 交互模型与看图自测',
       audience: '农学类专业基础 / 认形态、记结构',
-      description: '把鱼类、作物生长、动植物细胞与细胞器、绵羊、猪、奶牛、鸡、鸭做成可旋转、可带标注的 3D 交互模型（CC0 写实模型），再配鱼类图鉴与看图自测，用来认形态、记结构。',
+      description: '把鱼类、水生经济动物、作物生育时期、植物器官、动植物细胞与细胞器、微生物与分子、绵羊、猪、奶牛、马、山羊等其他畜禽做成可旋转、可带标注的 3D 交互模型（CC0 写实模型），再配鱼类图鉴与看图自测，用来认形态、记结构。',
       group: '农学基础课',
       cover: { bg: '#d7e7ee', ink: '#173a4d', accent: '#c8751f', motif: 'fish' },
       chapters: [
@@ -30,6 +30,13 @@ export const COURSES = {
               subsections: [
                 { num: '1.2.1', title: '华中常见淡水养殖鱼 10 种' },
                 { num: '1.2.2', title: '看图自测与错题回顾' }
+              ]
+            },
+            {
+              num: '1.3', slug: 'aquatic-1-3', title: '水生经济动物 3D 模型', access: 'free',
+              subsections: [
+                { num: '1.3.1', title: '甲壳类：蟹与龙虾' },
+                { num: '1.3.2', title: '头足类、刺胞动物与海洋脊椎动物' }
               ]
             }
           ]
@@ -78,6 +85,27 @@ export const COURSES = {
                 { num: '2.6.1', title: '流动镶嵌模型的结构' },
                 { num: '2.6.2', title: '细胞膜的功能' }
               ]
+            },
+            {
+              num: '2.7', slug: 'growth-2-7', title: '作物生育时期 3D 模型（二）', access: 'free',
+              subsections: [
+                { num: '2.7.1', title: '水稻、棉花、甘蔗与马铃薯' },
+                { num: '2.7.2', title: '番茄、向日葵、西瓜与草莓' }
+              ]
+            },
+            {
+              num: '2.8', slug: 'organs-2-8', title: '植物器官 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.8.1', title: '叶与花：叶、郁金香' },
+                { num: '2.8.2', title: '果实与种子：橡子、松果' }
+              ]
+            },
+            {
+              num: '2.9', slug: 'microbes-2-9', title: '微生物与分子 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.9.1', title: '细菌、病毒与原核细胞' },
+                { num: '2.9.2', title: 'DNA、蛋白质、神经元与血细胞' }
+              ]
             }
           ]
         },
@@ -103,6 +131,13 @@ export const COURSES = {
               subsections: [
                 { num: '3.3.1', title: '外貌部位与鉴定要点' },
                 { num: '3.3.2', title: '体尺测量与生产应用' }
+              ]
+            },
+            {
+              num: '3.4', slug: 'farmanimals-3-4', title: '其他畜禽外貌 3D 模型', access: 'free',
+              subsections: [
+                { num: '3.4.1', title: '马、驴与野牛' },
+                { num: '3.4.2', title: '山羊、兔与天鹅' }
               ]
             }
           ]

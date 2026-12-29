@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微生物与分子 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Bacteria / Virus / Prokaryotic Cell / DNA / Protein Model / Neuron / Blood Cells”。切换标签看微生物、核酸、蛋白质、神经元与血细胞的形态；点击圆点或词条看考点。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/bacteria.js"></script>
+<script src="./vendor/models/virus.js"></script>
+<script src="./vendor/models/prokaryotic.js"></script>
+<script src="./vendor/models/dna.js"></script>
+<script src="./vendor/models/protein.js"></script>
+<script src="./vendor/models/neuron.js"></script>
+<script src="./vendor/models/bloodcells.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 2.95,
+  "baseY": 0,
+  "baseX": 0,
+  "defaultView": "front",
+  "views": [
+    {
+      "id": "front",
+      "label": "正视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "俯视",
+      "y": 0,
+      "x": 1.05,
+      "auto": false
+    },
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.38,
+      "x": 0.32,
+      "auto": true
+    }
+  ],
+  "sway": 0.16,
+  "variants": [
+    {
+      "tab": "细菌",
+      "var": "AGR_MODEL_BACTERIA",
+      "camDist": 2.2,
+      "name": "细菌",
+      "sub": "原核生物 · 3D 模型",
+      "intro": "细菌是单细胞原核生物，无成形的细胞核，以二分裂方式增殖。模型示细菌的剖面结构。",
+      "parts": [
+        {
+          "id": "body",
+          "label": "菌体",
+          "fx": 0.601,
+          "fy": 0.48,
+          "fz": 0.675,
+          "desc": "细菌是单细胞原核生物；基本结构包括细胞壁、细胞膜、细胞质和拟核，无成形的细胞核。"
+        },
+        {
+          "id": "flagella",
+          "label": "鞭毛",
+          "fx": 0.392,
+          "fy": 0.259,
+          "fz": 0.998,
+          "desc": "由鞭毛蛋白构成的丝状运动器官，使细菌能在液体中游动；并非所有细菌都有鞭毛。"
+        },
+        {
+          "id": "cut",
+          "label": "剖面",
+          "fx": 0.335,
+          "fy": 0.433,
+          "fz": 0.682,
+          "desc": "剖开处示细胞质与拟核：拟核是环状 DNA 分子所在的区域，无核膜包被；细胞质中含核糖体。"
+        },
+        {
+          "id": "surface",
+          "label": "细胞壁",
+          "fx": 0.156,
+          "fy": 0.38,
+          "fz": 0.633,
+          "desc": "细胞壁主要成分为肽聚糖，起支持和保护作用；部分细菌外有荚膜，能抵抗吞噬、与致病性有关。"
+        }
+      ]
+    },
+    {
+      "tab": "病毒",
+      "var": "AGR_MODEL_VIRUS",
+      "camDist": 3.35,
+      "name": "病毒",
+      "sub": "非细胞生物 · 3D 模型",
+      "intro": "病毒无细胞结构，由蛋白质衣壳和内部的遗传物质（DNA 或 RNA）组成，专性寄生在活细胞内。模型示冠状病毒类囊膜病毒的形态。",
+      "parts": [
+        {
+          "id": "spike",
+          "label": "刺突糖蛋白",
+          "fx": 0.581,
+          "fy": 0.838,
+          "fz": 0.714,
+          "desc": "囊膜表面的糖蛋白突起，能特异性识别并结合宿主细胞膜上的受体，决定病毒的宿主范围和组织嗜性。"
+        },
+        {
+          "id": "membrane",
+          "label": "包膜",
+          "fx": 0.374,
+          "fy": 0.572,
+          "fz": 0.87,
+          "desc": "包膜（脂质双层）主要来自宿主细胞膜，在病毒出芽释放时获得，其上嵌有病毒编码的糖蛋白；有包膜的病毒对酒精、乙醚等脂溶剂较敏感。"
+        },
+        {
+          "id": "virion",
+          "label": "病毒体",
+          "fx": 0.604,
+          "fy": 0.46,
+          "fz": 0.883,
+          "desc": "一个完整、有感染性的病毒颗粒；内部为核衣壳（蛋白质衣壳包裹 DNA 或 RNA），无包膜病毒即为核衣壳。"
+        }
+      ]
+    },
+    {
+      "tab": "原核细胞",
+      "var": "AGR_MODEL_PROKARYOTIC",
+      "camDist": 1.85,
+      "baseX": 0.4,
+      "name": "原核细胞",
+      "sub": "细菌细胞结构 · 3D 模型",
+      "intro": "原核细胞没有以核膜为界限的细胞核，只有拟核；细胞器只有核糖体。模型以剖切示意细菌的拟核、细胞质与细胞壁。",
+      "parts": [
+        {
+          "id": "nucleoid",
+          "label": "拟核",
+          "fx": 0.504,
+          "fy": 0.799,
+          "fz": 0.657,
+          "desc": "细菌的遗传物质为一条环状 DNA，集中在细胞中部区域，称拟核；没有核膜和核仁，这是原核细胞与真核细胞最主要的区别。"
+        },
+        {
+          "id": "ribosome",
+          "label": "核糖体",
+          "fx": 0.462,
+          "fy": 0.623,
+          "fz": 0.606,
+          "desc": "原核细胞唯一的细胞器，是合成蛋白质的场所（70S 核糖体），游离于细胞质中。"
+        },
+        {
+          "id": "wall",
+          "label": "细胞壁",
+          "fx": 0.719,
+          "fy": 0.803,
+          "fz": 0.621,
+          "desc": "细胞壁主要成分为肽聚糖，具有支持和保护作用；外覆的荚膜与致病性、抗原性有关。"
+        },
+        {
+          "id": "flagella",
+          "label": "鞭毛",
+          "fx": 0.474,
+          "fy": 0.358,
+          "fz": 0.63,
+          "desc": "由鞭毛蛋白螺旋排列而成的运动器官，使细菌能趋向营养物或避开有害物质。"
+        }
+      ]
+    },
+    {
+      "tab": "DNA",
+      "var": "AGR_MODEL_DNA",
+      "camDist": 3.55,
+      "name": "DNA",
+      "sub": "脱氧核糖核酸双螺旋 · 3D 模型",
+      "intro": "DNA 呈规则的双螺旋结构，由两条反向平行的脱氧核苷酸链组成，碱基遵循 A—T、G—C 互补配对原则。",
+      "parts": [
+        {
+          "id": "backbone",
+          "label": "基本骨架",
+          "fx": 0.29,
+          "fy": 0.922,
+          "fz": 0.34,
+          "desc": "两条链由脱氧核糖和磷酸交替连接而成，排列在外侧，构成 DNA 分子的基本骨架。"
+        },
+        {
+          "id": "basepair",
+          "label": "碱基对",
+          "fx": 0.669,
+          "fy": 0.555,
+          "fz": 0.97,
+          "desc": "碱基位于双螺旋内侧，遵循 A—T、G—C 互补配对原则，通过氢键相连（A—T 两个氢键，G—C 三个氢键）。"
+        },
+        {
+          "id": "helix",
+          "label": "双螺旋结构",
+          "fx": 0.818,
+          "fy": 0.458,
+          "fz": 0.276,
+          "desc": "两条脱氧核苷酸链反向平行盘旋成规则的双螺旋；直径约 2 nm，螺距约 3.4 nm。"
+        },
+        {
+          "id": "nucleotide",
+          "label": "脱氧核苷酸",
+          "fx": 0.81,
+          "fy": 0.721,
+          "fz": 0.458,
+          "desc": "DNA 的基本组成单位，由一分子脱氧核糖、一分子磷酸和一分子含氮碱基组成，共有 4 种。"
+        }
+      ]
+    },
+    {
+      "tab": "蛋白质",
+      "var": "AGR_MODEL_PROTEIN",
+      "camDist": 3.15,
+      "name": "蛋白质",
+      "sub": "多肽链空间结构 · 3D 模型",
+      "intro": "蛋白质由氨基酸脱水缩合形成多肽链，盘曲折叠成具有特定空间结构的蛋白质，结构多样性决定功能多样性。模型示 α-螺旋与 β-折叠。",
+      "parts": [
+        {
+          "id": "helix",
+          "label": "α-螺旋",
+          "fx": 0.763,
+          "fy": 0.67,
+          "fz": 0.889,
+          "desc": "多肽链盘绕而成的右手螺旋，是蛋白质二级结构的一种常见形式，靠肽键之间的氢键维系。"
+        },
+        {
+          "id": "sheet",
+          "label": "β-折叠",
+          "fx": 0.389,
+          "fy": 0.699,
+          "fz": 0.458,
+          "desc": "多肽链的肽平面折叠成锯齿状片层结构，链间以氢键相连，也是常见的二级结构。"
+        },
+        {
+          "id": "loop",
+          "label": "无规卷曲",
+          "fx": 0.16,
+          "fy": 0.34,
+          "fz": 0.054,
+          "desc": "连接 α-螺旋与 β-折叠的结构，赋予蛋白质柔韧性，常构成酶的活性部位或结合部位。"
+        }
+      ]
+    },
+    {
+      "tab": "神经元",
+      "var": "AGR_MODEL_NEURON",
+      "camDist": 2.5,
+      "name": "神经元",
+      "sub": "神经细胞 · 3D 模型",
+      "intro": "神经元是神经系统结构和功能的基本单位，由胞体、树突和轴突组成，能接受刺激、产生并传导兴奋。",
+      "parts": [
+        {
+          "id": "dendrite",
+          "label": "树突",
+          "fx": 0.13,
+          "fy": 0.805,
+          "fz": 0.481,
+          "desc": "从胞体发出的树枝状分支，接收其他神经元传来的信号并向胞体传导（传入）。"
+        },
+        {
+          "id": "soma",
+          "label": "胞体",
+          "fx": 0.357,
+          "fy": 0.523,
+          "fz": 0.436,
+          "desc": "神经元的代谢和营养中心，含细胞核；树突和轴突均由胞体发出。"
+        },
+        {
+          "id": "myelin",
+          "label": "髓鞘",
+          "fx": 0.61,
+          "fy": 0.6,
+          "fz": 0.737,
+          "desc": "包裹轴突的鞘状结构，由神经胶质细胞（外周神经系统为施万细胞）形成；具绝缘作用，使兴奋以跳跃式传导，加快传导速度。"
+        },
+        {
+          "id": "terminal",
+          "label": "轴突末梢",
+          "fx": 0.907,
+          "fy": 0.73,
+          "fz": 0.79,
+          "desc": "轴突末端的分支，末端膨大形成突触小体，内含突触小泡，能把兴奋传向下一个神经元或效应器。"
+        }
+      ]
+    },
+    {
+      "tab": "血细胞",
+      "var": "AGR_MODEL_BLOODCELLS",
+      "camDist": 3.9,
+      "name": "血细胞",
+      "sub": "血液有形成分 · 3D 模型",
+      "intro": "血细胞包括红细胞、白细胞和血小板；红细胞无细胞核，含血红蛋白，主要运输氧气。",
+      "parts": [
+        {
+          "id": "rbc",
+          "label": "红细胞",
+          "fx": 0.445,
+          "fy": 0.246,
+          "fz": 0.842,
+          "desc": "成熟红细胞无细胞核和众多细胞器，呈双凹圆盘形，内含血红蛋白，主要功能是运输 O₂ 和部分 CO₂。"
+        },
+        {
+          "id": "wbc",
+          "label": "白细胞",
+          "fx": 0.423,
+          "fy": 0.479,
+          "fz": 0.932,
+          "desc": "有细胞核，体积较大，种类多（中性、淋巴、单核、嗜酸、嗜碱性粒细胞），参与免疫防御。"
+        },
+        {
+          "id": "platelet",
+          "label": "血小板",
+          "fx": 0.308,
+          "fy": 0.591,
+          "fz": 0.7,
+          "desc": "由巨核细胞脱落形成的细胞质碎片，无细胞核，参与止血和凝血过程。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>
