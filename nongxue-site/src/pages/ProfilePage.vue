@@ -80,7 +80,7 @@ function unstar(id) {
 }
 
 function clearAll() {
-  if (!window.confirm('确定清空本机保存的学习进度、收藏和最近学习记录吗？')) return
+  if (!window.confirm('确定清空本地学习记录？')) return
   try {
     localStorage.removeItem('nongxue.progress.v1')
     localStorage.removeItem('nongxue.recent.v1')
@@ -101,7 +101,7 @@ const tabs = computed(() => [
       <div class="avatar serif">耕</div>
       <div class="user-info">
         <h1 class="user-name serif">华农同学</h1>
-        <p class="user-sub">本地访客 · 学习记录只存在这台设备的浏览器里，不上传</p>
+        <p class="user-sub">本地访客</p>
       </div>
       <div class="user-stats">
         <div class="u-stat">
@@ -134,9 +134,7 @@ const tabs = computed(() => [
 
     <!-- 已读讲义 -->
     <div v-if="mode === 'read'" class="p-list">
-      <div v-if="!readItems.length" class="p-empty">
-        还没有读完的讲义。去 <RouterLink to="/knowledge" class="p-inline-link">知识库</RouterLink> 打开第一节，读完会自动记在这里。
-      </div>
+      <div v-if="!readItems.length" class="p-empty">暂无已读讲义</div>
       <RouterLink v-for="it in readItems" :key="it.slug" :to="it.to" class="p-row">
         <span class="p-tag">{{ LIB_TITLE[it.lib] }}</span>
         <span class="p-main">
@@ -149,9 +147,7 @@ const tabs = computed(() => [
 
     <!-- 我的收藏 -->
     <div v-else-if="mode === 'star'" class="p-list">
-      <div v-if="!starItems.length" class="p-empty">
-        还没有收藏的题。在讲义例题右上角点「☆ 收藏」，就会出现在这里。
-      </div>
+      <div v-if="!starItems.length" class="p-empty">暂无收藏</div>
       <div v-for="it in starItems" :key="it.id" class="p-row">
         <span class="p-tag">收藏</span>
         <span class="p-main">
@@ -165,7 +161,7 @@ const tabs = computed(() => [
 
     <!-- 最近学习 -->
     <div v-else class="p-list">
-      <div v-if="!recentItems.length" class="p-empty">还没有学习记录。</div>
+      <div v-if="!recentItems.length" class="p-empty">暂无学习记录</div>
       <RouterLink
         v-for="r in recentItems"
         :key="r.section"

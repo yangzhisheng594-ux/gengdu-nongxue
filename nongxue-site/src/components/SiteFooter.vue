@@ -2,10 +2,9 @@
   <footer class="site-footer">
     <div class="page-frame footer-inner">
       <span>© 2026 耕读农学</span>
-      <span class="dim">华中农业大学农学类课程复习站 · 非官方学生项目</span>
+      <span class="dim">华中农业大学农学类课程复习站 · 学生项目</span>
       <RouterLink to="/community">学习社区</RouterLink>
       <a href="#/knowledge">知识库</a>
-      <span class="dim">内容仅供复习参考</span>
     </div>
   </footer>
 </template>

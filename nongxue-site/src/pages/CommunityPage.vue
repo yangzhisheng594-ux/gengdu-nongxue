@@ -86,7 +86,7 @@ function submit() {
     time: '刚刚'
   })
   draft.value = ''
-  notice.value = '已发布到本地（仅本机可见）'
+  notice.value = '已发布 · 仅本机可见'
   save()
   setTimeout(() => {
     notice.value = ''
@@ -107,8 +107,7 @@ function like(id) {
     <div class="cm-wrap">
       <header class="cm-head">
         <div class="eyebrow">学习社区</div>
-        <h1 class="cm-title serif">把卡住的地方摆出来，一起对一对</h1>
-        <p class="cm-sub">演示版社区：帖子与点赞只保存在这台设备的浏览器里，不上传。</p>
+        <h1 class="cm-title serif">课程讨论</h1>
       </header>
 
       <div class="composer">
@@ -118,7 +117,7 @@ function like(id) {
             v-model="draft"
             rows="3"
             maxlength="300"
-            placeholder="说说你在复习哪一节、卡在哪一步…"
+            placeholder="写下你的问题…"
             aria-label="发帖内容"
           ></textarea>
           <div class="composer-foot">
@@ -163,16 +162,11 @@ function like(id) {
   text-align: center;
 }
 .cm-title {
-  margin: 8px 0 10px;
+  margin: 8px 0 0;
   font-size: 30px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
-}
-.cm-sub {
-  margin: 0;
-  font-size: 13.5px;
-  color: #5a6373;
 }
 .composer {
   display: flex;

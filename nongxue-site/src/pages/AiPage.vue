@@ -103,7 +103,7 @@ function clip(text, q, max = 110) {
 const messages = ref([
   {
     role: 'ai',
-    text: `你好，我是耕读农学的本地伴学助手。把复习里卡住的问题发给我，我会在 ${COURSES.knowledge.length} 门课的讲义里找最相关的段落，并给出可以直接跳转的小节。`,
+    text: '请输入问题，检索站内讲义原文与对应小节。',
     links: []
   }
 ])
@@ -122,14 +122,14 @@ async function ask(q) {
     const lines = hits.map((h, i) => `${i + 1}. ${h.doc.courseTitle} · ${h.doc.num} ${h.doc.secTitle}\n${clip(h.excerpt, question)}`)
     messages.value.push({
       role: 'ai',
-      text: '在这些小节里找到了相关内容：\n\n' + lines.join('\n\n'),
+      text: '检索结果：\n\n' + lines.join('\n\n'),
       links: hits.map((h) => ({ label: `${h.doc.courseTitle} · ${h.doc.num} ${h.doc.secTitle}`, to: h.doc.to }))
     })
   } else {
     const picks = [index[0], index.find((d) => d.slug === 'gen-1-2'), index.find((d) => d.slug === 'soil-2-1')].filter(Boolean)
     messages.value.push({
       role: 'ai',
-      text: `没有在现有讲义里找到和「${question}」直接对应的段落。可以换个更具体的说法（带上名词，比如"水势""交换值"），或者从下面这几节开始看：`,
+      text: `没有在现有讲义里找到相关内容。`,
       links: picks.map((d) => ({ label: `${d.courseTitle} · ${d.num} ${d.secTitle}`, to: d.to }))
     })
   }
@@ -146,11 +146,8 @@ function go(to) {
   <div class="ai-page page-frame">
     <div class="ai-wrap">
       <header class="ai-head">
-        <div class="eyebrow">AI 伴学 · 本地检索版</div>
-        <h1 class="ai-title serif">卡住的地方，<br class="m-only" />先定位到该看哪一节</h1>
-        <p class="ai-sub">
-          不调用云端大模型：助手在 {{ index.length }} 节讲义里做本地全文检索，回答只摘原文并给出处，点一下就能回到对应小节。
-        </p>
+        <div class="eyebrow">AI 伴学</div>
+        <h1 class="ai-title serif">课程问答</h1>
       </header>
 
       <section class="chat">
@@ -171,16 +168,15 @@ function go(to) {
         </div>
 
         <form class="chat-input" @submit.prevent="ask()">
-          <input v-model="input" type="text" placeholder="输入你的问题，例如：水势的组成" aria-label="提问输入框" />
+          <input v-model="input" type="text" placeholder="输入问题" aria-label="提问输入框" />
           <button type="submit" class="btn-dark">提问</button>
         </form>
-        <p class="chat-note">本地检索演示：回答由本站讲义原文摘录拼接，不联网、不生成新内容。</p>
       </section>
 
       <nav class="ai-links" aria-label="相关工具">
-        <RouterLink to="/exam" class="ai-link">需要刷题？去智能组卷 →</RouterLink>
-        <RouterLink to="/profile" class="ai-link">看我的收藏 →</RouterLink>
-        <RouterLink to="/knowledge" class="ai-link">回知识库按目录读 →</RouterLink>
+        <RouterLink to="/exam" class="ai-link">智能组卷 →</RouterLink>
+        <RouterLink to="/profile" class="ai-link">我的收藏 →</RouterLink>
+        <RouterLink to="/knowledge" class="ai-link">知识库目录 →</RouterLink>
       </nav>
     </div>
   </div>
@@ -199,19 +195,11 @@ function go(to) {
   text-align: center;
 }
 .ai-title {
-  margin: 8px 0 10px;
+  margin: 8px 0 0;
   font-size: 32px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
-}
-.m-only { display: none; }
-.ai-sub {
-  margin: 0 auto;
-  max-width: 760px;
-  font-size: 14px;
-  line-height: 1.85;
-  color: #5a6373;
 }
 .chat {
   background: #fff;
@@ -220,7 +208,7 @@ function go(to) {
   box-shadow: 0 24px 60px -42px rgba(15, 26, 48, 0.35);
   display: flex;
   flex-direction: column;
-  min-height: 380px;
+  min-height: 340px;
 }
 .chat-body {
   flex: 1;
@@ -331,12 +319,6 @@ function go(to) {
   border-color: #aab5c8;
   background: #fff;
 }
-.chat-note {
-  margin: 0;
-  padding: 4px 22px 14px;
-  font-size: 12px;
-  color: var(--muted);
-}
 .ai-links {
   display: flex;
   justify-content: center;
@@ -356,9 +338,8 @@ function go(to) {
   .ai-title {
     font-size: 25px;
   }
-  .m-only { display: inline; }
   .chat {
-    min-height: 400px;
+    min-height: 360px;
   }
   .chat-body {
     padding: 16px 14px 4px;

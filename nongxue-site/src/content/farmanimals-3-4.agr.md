@@ -9,7 +9,6 @@
 
 @interactive 其他畜禽外貌 3D 模型 | 马、山羊、兔、驴、野牛、天鹅
 src: interactive/farm-animals-2.html
-note: 顶部切换 6 种畜禽，点序号圆点或右侧词条看各部位的位置与鉴定要点；拖动可旋转，双击复位。
 
 @subsection 3.4.2 | 山羊、兔与天鹅
 @text

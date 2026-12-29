@@ -19,8 +19,7 @@
     border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
   }
   .mode.on { background: #1f3159; border-color: #1f3159; color: #fff; }
-  .note { font-size: 11.5px; color: #7c8597; }
-
+  
   /* 浏览 */
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
   .card { border: 1px solid #e2e5ea; border-radius: 6px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
@@ -71,7 +70,6 @@
   .result .wrongs { text-align: left; display: inline-block; margin: 0 0 14px; padding: 0; list-style: none; font-size: 12.5px; color: #3d4658; line-height: 1.8; }
   .result .wrongs b { color: #b4531f; }
   .hidden { display: none !important; }
-  .hint { margin: 8px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
 
   @media (max-width: 620px) {
     body { padding: 10px 12px 8px; }
@@ -81,7 +79,6 @@
     .quiz { grid-template-columns: 1fr; gap: 10px; }
     .qphoto { height: 190px; }
     .feedback { min-height: 70px; }
-    .hint { display: none; }
   }
 </style>
 </head>
@@ -91,7 +88,6 @@
     <button class="mode on" id="mBrowse">图鉴浏览</button>
     <button class="mode" id="mQuiz">看图自测</button>
   </div>
-  <span class="note">华中常见淡水养殖鱼类 10 种 · 照片来自鱼类图鉴实拍</span>
 </div>
 
 <section id="browse">
@@ -105,7 +101,7 @@
       <div class="q-side">
         <div class="q-meta"><b id="qIdx">第 1 / 10 题</b><span>看照片选鱼名</span></div>
         <div class="opts" id="qOpts"></div>
-        <div class="feedback" id="qFb">选一个你认为正确的名字。答完会给出识别要点。</div>
+        <div class="feedback" id="qFb">请选择</div>
         <div class="q-actions">
           <span class="score">得分 <b id="qScore">0</b></span>
           <button class="next" id="qNext" disabled>下一题</button>
@@ -115,7 +111,6 @@
   </div>
   <div id="quizResult" class="result hidden"></div>
 </section>
-<p class="hint">辨识顺序建议：先看体型与口位（口大/口小、须、下颌是否突出），再看鳍（背鳍是否分硬棘与软条、有无脂鳍、尾鳍形态），最后看鳞片、体侧斑纹与侧线。</p>
 
 <script>
 (function () {
@@ -186,7 +181,7 @@
     qIdx.textContent = '第 ' + (qi + 1) + ' / ' + order.length + ' 题'
     qScore.textContent = score
     qFb.className = 'feedback'
-    qFb.innerHTML = '选一个你认为正确的名字。答完会给出识别要点。'
+    qFb.innerHTML = '请选择'
     qNext.disabled = true
     qNext.textContent = qi === order.length - 1 ? '看成绩' : '下一题'
     // 选项：正确 + 3 个随机干扰项

@@ -9,26 +9,26 @@ const frameRef = ref(null)
 // 各交互页实测高度 [桌面, 移动] 作为初值，避免 load 后尺寸突变（R10）
 const EST = {
   'photo-light-response.html': [373, 523],
-  'mendel-ratio.html': [373, 523],
-  'soil-triangle.html': [373, 523],
-  'fish-model.html': [451, 532],
-  'fish-atlas.html': [499, 648],
-  'crop-growth.html': [451, 499],
-  'animal-cell.html': [393, 492],
-  'plant-cell.html': [400, 492],
-  'chloroplast-model.html': [393, 492],
-  'mitochondria-model.html': [393, 492],
-  'membrane-model.html': [393, 510],
-  'sheep-model.html': [454, 542],
-  'cow-model.html': [454, 542],
-  'pig-model.html': [476, 542],
-  'chicken-model.html': [436, 542],
-  'duck-model.html': [393, 523],
-  'crop-growth-2.html': [510, 536],
-  'plant-organs.html': [455, 499],
-  'microbes.html': [491, 536],
-  'farm-animals-2.html': [455, 562],
-  'aquatic.html': [455, 536]
+  'mendel-ratio.html': [344, 551],
+  'soil-triangle.html': [445, 595],
+  'fish-model.html': [409, 554],
+  'fish-atlas.html': [512, 623],
+  'crop-growth.html': [409, 539],
+  'animal-cell.html': [370, 513],
+  'plant-cell.html': [377, 532],
+  'chloroplast-model.html': [370, 532],
+  'mitochondria-model.html': [370, 532],
+  'membrane-model.html': [370, 532],
+  'sheep-model.html': [413, 563],
+  'cow-model.html': [413, 563],
+  'pig-model.html': [434, 582],
+  'chicken-model.html': [413, 563],
+  'duck-model.html': [370, 545],
+  'crop-growth-2.html': [446, 576],
+  'plant-organs.html': [409, 539],
+  'microbes.html': [446, 557],
+  'farm-animals-2.html': [409, 639],
+  'aquatic.html': [409, 557]
 }
 const height = ref(420)
 
@@ -36,7 +36,7 @@ const src = computed(() => {
   const s = String(props.block.src || '').trim()
   if (!s) return ''
   if (/^(https?:)?\//.test(s)) return s
-  return './' + s.replace(/^\.?\//, '') + '?v=20261229b'
+  return './' + s.replace(/^\.?\//, '') + '?v=20261229c'
 })
 
 if (typeof window !== 'undefined') {
@@ -85,7 +85,6 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
       ></iframe>
       <div v-else class="interactive-missing">交互文件缺失：{{ block.kind }}</div>
     </div>
-    <p v-if="block.note" class="tpl-interactive-note">{{ block.note }}</p>
   </div>
 </template>
 

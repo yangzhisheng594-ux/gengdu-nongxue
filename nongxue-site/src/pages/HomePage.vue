@@ -58,9 +58,7 @@ const specimens = [
 const features = [
   {
     kicker: 'KNOWLEDGE',
-    chip: '交互讲义',
-    title: '一页讲义，模型可转',
-    desc: '把鱼类、畜禽、作物、细胞与分子做成写实 3D 标本，直接嵌进讲义：点序号看结构，拖动看形态。',
+    title: '交互讲义',
     to: '/knowledge',
     cta: '进入知识库',
     img: './home/reader-model.webp',
@@ -71,9 +69,7 @@ const features = [
   },
   {
     kicker: 'CRAMMING',
-    chip: '考前速览',
-    title: '一章一页，只看重点',
-    desc: '把一章压成一页：先给判读三步，再列通法与易错点。考前十分钟翻一遍，进考场不慌。',
+    title: '考前速览',
     to: '/cramming',
     cta: '进入考前速览',
     img: './home/cramming.webp',
@@ -84,9 +80,7 @@ const features = [
   },
   {
     kicker: 'EXERCISES',
-    chip: '题型专题',
-    title: '按题型练，先补前置',
-    desc: '一类题型一页：先链到前置知识，再给通法和配套练习。哪一步卡住，就点回哪一节。',
+    title: '题型专题',
     to: '/exercises',
     cta: '进入习题库',
     img: './home/exercise.webp',
@@ -97,11 +91,9 @@ const features = [
   },
   {
     kicker: 'AI TUTOR',
-    chip: 'AI 伴学',
-    title: '带着问题来，落到小节去',
-    desc: `本地全文检索 ${stats.value.sections} 节讲义：回答只摘原文，每一条都能一键跳回出处；不联网，也不编造。`,
+    title: 'AI 伴学',
     to: '/ai',
-    cta: '体验 AI 伴学',
+    cta: '打开 AI 伴学',
     img: './home/ai.webp',
     alt: '耕读农学 AI 伴学对话与出处',
     tone: 'dark',
@@ -110,9 +102,7 @@ const features = [
   },
   {
     kicker: 'EXAM BUILDER',
-    chip: '智能组卷',
-    title: '选好范围，一键成卷',
-    desc: '从讲义例题里按范围随机抽题，题量自定，答案随时展开。做完当场对答案，每次生成都不一样。',
+    title: '智能组卷',
     to: '/exam',
     cta: '打开智能组卷',
     img: './home/exam.webp',
@@ -143,14 +133,12 @@ function scrollToFeatures() {
           <h1 class="hero-title serif">耕读<span class="hero-accent">农学</span></h1>
           <p class="hero-sub serif"><em>is all you need.</em></p>
 
-          <p class="hero-lead">写实 3D 标本，嵌进每一节<br />可读、可练、可检索的农科讲义。</p>
-
           <div class="hero-actions">
             <RouterLink to="/knowledge" class="hero-cta">
               <span>进入知识库</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </RouterLink>
-            <RouterLink to="/ai" class="hero-ghost">试问 AI 伴学 <span aria-hidden="true">→</span></RouterLink>
+            <RouterLink to="/ai" class="hero-ghost">AI 伴学 <span aria-hidden="true">→</span></RouterLink>
           </div>
 
           <div class="hero-stats" aria-label="站点数据">
@@ -191,10 +179,9 @@ function scrollToFeatures() {
 
       <div class="page-frame hero-foot">
         <a class="hero-scroll" href="#features" @click.prevent="scrollToFeatures">
-          <span>探索产品功能</span>
+          <span>查看功能</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
         </a>
-        <span class="hero-foot-tags">3D 模型 · 交互讲义 · 考前速览 · 智能组卷</span>
       </div>
     </section>
 
@@ -210,10 +197,8 @@ function scrollToFeatures() {
           <div class="feature-copy">
             <div class="kicker-row">
               <span class="kicker">{{ f.kicker }}</span>
-              <span class="kicker-cn">{{ f.chip }}</span>
             </div>
             <h2 class="feature-title serif">{{ f.title }}</h2>
-            <p class="feature-desc">{{ f.desc }}</p>
             <RouterLink :to="f.to" class="feature-cta">
               {{ f.cta }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -326,19 +311,12 @@ function scrollToFeatures() {
 .hero-sub em {
   font-style: italic;
 }
-.hero-lead {
-  max-width: 460px;
-  margin: 22px 0 0;
-  font-size: 15.5px;
-  line-height: 1.85;
-  color: #566074;
-}
 .hero-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 18px 24px;
-  margin-top: 28px;
+  margin-top: 30px;
 }
 .hero-cta {
   display: inline-flex;
@@ -586,11 +564,6 @@ function scrollToFeatures() {
   height: 14px;
   animation: nudge 2.4s ease-in-out infinite;
 }
-.hero-foot-tags {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: #8a8071;
-}
 @keyframes nudge {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }
@@ -632,7 +605,6 @@ function scrollToFeatures() {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
 }
 .kicker {
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -641,27 +613,11 @@ function scrollToFeatures() {
   letter-spacing: 0.16em;
   color: var(--accent);
 }
-.kicker-cn {
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: #817b70;
-}
-.kicker-cn::before {
-  content: '/';
-  margin-right: 10px;
-  color: rgba(18, 32, 58, 0.25);
-}
 .feature.dark .kicker {
   color: #dd9a56;
 }
-.feature.dark .kicker-cn {
-  color: #8fa0bd;
-}
-.feature.dark .kicker-cn::before {
-  color: rgba(255, 255, 255, 0.22);
-}
 .feature-title {
-  margin: 18px 0 16px;
+  margin: 16px 0 28px;
   font-size: clamp(30px, 3.3vw, 43px);
   font-weight: 700;
   line-height: 1.22;
@@ -670,16 +626,6 @@ function scrollToFeatures() {
 }
 .feature.dark .feature-title {
   color: #f5f8fd;
-}
-.feature-desc {
-  max-width: 430px;
-  margin: 0 0 28px;
-  font-size: 15px;
-  line-height: 1.95;
-  color: #566073;
-}
-.feature.dark .feature-desc {
-  color: #b7c4d8;
 }
 .feature-cta {
   display: inline-flex;
@@ -820,10 +766,6 @@ function scrollToFeatures() {
   .hero-stats {
     justify-content: center;
   }
-  .hero-lead {
-    margin-left: auto;
-    margin-right: auto;
-  }
   .hero-gallery {
     max-width: 560px;
     width: 100%;
@@ -849,11 +791,6 @@ function scrollToFeatures() {
   .feature.reverse .feature-copy,
   .feature.reverse .feature-visual {
     order: 0;
-  }
-  .feature-desc {
-    max-width: none;
-    margin-bottom: 22px;
-    font-size: 14.5px;
   }
   .feature-points {
     margin-top: 30px;
@@ -887,13 +824,8 @@ function scrollToFeatures() {
   .hero-sub {
     font-size: 26px;
   }
-  .hero-lead {
-    margin-top: 18px;
-    font-size: 14.5px;
-    line-height: 1.8;
-  }
   .hero-actions {
-    margin-top: 24px;
+    margin-top: 26px;
     gap: 14px 20px;
   }
   .hero-cta {
@@ -946,9 +878,6 @@ function scrollToFeatures() {
   .hero-foot {
     justify-content: center;
     padding-bottom: 16px;
-  }
-  .hero-foot-tags {
-    display: none;
   }
   .feature-title {
     font-size: 28px;

@@ -125,9 +125,8 @@ function solutionHtml(sol) {
 <template>
   <div class="exam-page page-frame">
     <header class="exam-head">
-      <div class="eyebrow">智能组卷</div>
-      <h1 class="exam-title serif">从讲义例题里抽一套卷子，做完当场对答案</h1>
-      <p class="exam-sub">题库来自本站讲义与习题专题里的例题，共 {{ bank.length }} 道。选题范围与题量自己定，答案随时展开。</p>
+      <div class="eyebrow">课程练习</div>
+      <h1 class="exam-title serif">智能组卷</h1>
     </header>
 
     <section class="exam-config">
@@ -167,25 +166,24 @@ function solutionHtml(sol) {
           <span v-if="it.problem.tag" class="tpl-chip tag">{{ it.problem.tag }}</span>
         </div>
         <div v-if="it.problem.text" class="q-body" v-html="body(it.problem.text)"></div>
-        <div v-else class="q-body q-body-missing">题干缺失，请回讲义查看本节例题。</div>
+        <div v-else class="q-body q-body-missing">题干暂缺</div>
         <div class="q-actions">
           <button class="btn-ghost q-btn" @click="toggle(it.key)">{{ shown[it.key] ? '收起答案' : '查看答案' }}</button>
           <RouterLink
             class="q-link"
             :to="{ path: it.lib === 'exercise' ? '/exercises' : '/knowledge', query: { course: it.course, section: it.sectionSlug } }"
-          >回讲义看这一节 →</RouterLink>
+          >查看讲义 →</RouterLink>
         </div>
         <div v-if="shown[it.key]" class="q-solution">
           <div class="q-solution-title">{{ it.solution ? it.solution.title : '参考答案' }}</div>
           <div v-if="it.solution" class="tpl-text q-solution-body" v-html="solutionHtml(it.solution)"></div>
-          <div v-else class="q-solution-body">本节例题暂未附答案，回讲义查看完整推导。</div>
+          <div v-else class="q-solution-body">暂无答案</div>
         </div>
       </div>
     </section>
 
     <section v-else class="exam-empty">
-      <p>选好范围和题量，点「生成试卷」即可。</p>
-      <p class="exam-empty-sub">题目会按讲义原顺序随机打乱，每次生成的卷子都不一样。</p>
+      <p>尚未生成试卷</p>
     </section>
   </div>
 </template>
@@ -198,16 +196,11 @@ function solutionHtml(sol) {
   margin-bottom: 24px;
 }
 .exam-title {
-  margin: 8px 0 10px;
+  margin: 8px 0 0;
   font-size: 36px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
-}
-.exam-sub {
-  margin: 0;
-  font-size: 14.5px;
-  color: #5a6373;
 }
 .exam-config {
   display: flex;
@@ -381,10 +374,7 @@ function solutionHtml(sol) {
   background: rgba(255, 255, 255, 0.5);
 }
 .exam-empty p {
-  margin: 0 0 6px;
-}
-.exam-empty-sub {
-  font-size: 13px;
+  margin: 0;
 }
 @media (max-width: 760px) {
   .exam-page {

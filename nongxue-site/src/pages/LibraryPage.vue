@@ -224,7 +224,7 @@ const shelfLink = computed(() => ({ path: route.path }))
         <ContentBlocks v-if="raw" :key="uid" :source="raw" :uid="uid" />
         <div v-else class="paper-empty">
           <div class="serif paper-empty-title">{{ section.num }} {{ section.title }}</div>
-          <p>这节讲义的正文正在整理中，先看看同课程的其它小节。</p>
+          <p>正文整理中</p>
         </div>
       </article>
 
@@ -302,7 +302,7 @@ const shelfLink = computed(() => ({ path: route.path }))
     </section>
 
     <div v-if="!visibleGroups.length" class="shelf-empty">
-      没有找到「{{ keyword }}」相关的课程，换个关键词试试。
+      没有找到与「{{ keyword }}」相关的课程
     </div>
 
     <section v-for="g in visibleGroups" :key="g.name" class="group">

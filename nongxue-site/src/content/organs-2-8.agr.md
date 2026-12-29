@@ -9,7 +9,6 @@
 
 @interactive 植物器官 3D 模型 | 叶、郁金香、橡子、松果
 src: interactive/plant-organs.html
-note: 顶部切换「叶 / 郁金香 / 橡子 / 松果」，点序号圆点或右侧词条看各部位的位置与功能；拖动可旋转，双击复位。
 
 @subsection 2.8.2 | 果实与种子：橡子、松果
 @text
