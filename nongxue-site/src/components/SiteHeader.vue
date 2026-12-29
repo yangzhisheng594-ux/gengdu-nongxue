@@ -73,10 +73,10 @@ const mobileTabs = [
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(251, 251, 250, 0.88);
+  background: rgba(247, 243, 234, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(226, 229, 234, 0.8);
+  border-bottom: 1px solid rgba(18, 32, 58, 0.08);
 }
 .header-inner {
   height: 64px;
@@ -133,8 +133,8 @@ const mobileTabs = [
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 2px;
-  background: var(--ink);
+  height: 1.5px;
+  background: var(--accent);
 }
 .header-auth {
   margin-left: auto;
@@ -172,7 +172,7 @@ const mobileTabs = [
     bottom: 0;
     z-index: 50;
     display: flex;
-    background: rgba(251, 251, 250, 0.96);
+    background: rgba(247, 243, 234, 0.96);
     border-top: 1px solid var(--line);
     backdrop-filter: blur(8px);
   }

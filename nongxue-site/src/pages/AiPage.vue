@@ -147,7 +147,7 @@ function go(to) {
     <div class="ai-wrap">
       <header class="ai-head">
         <div class="eyebrow">AI 伴学 · 本地检索版</div>
-        <h1 class="ai-title serif">卡住的地方，先定位到该看哪一节</h1>
+        <h1 class="ai-title serif">卡住的地方，<br class="m-only" />先定位到该看哪一节</h1>
         <p class="ai-sub">
           不调用云端大模型：助手在 {{ index.length }} 节讲义里做本地全文检索，回答只摘原文并给出处，点一下就能回到对应小节。
         </p>
@@ -205,9 +205,10 @@ function go(to) {
   color: var(--ink);
   line-height: 1.3;
 }
+.m-only { display: none; }
 .ai-sub {
   margin: 0 auto;
-  max-width: 680px;
+  max-width: 760px;
   font-size: 14px;
   line-height: 1.85;
   color: #5a6373;
@@ -219,7 +220,7 @@ function go(to) {
   box-shadow: 0 24px 60px -42px rgba(15, 26, 48, 0.35);
   display: flex;
   flex-direction: column;
-  min-height: 520px;
+  min-height: 380px;
 }
 .chat-body {
   flex: 1;
@@ -355,8 +356,9 @@ function go(to) {
   .ai-title {
     font-size: 25px;
   }
+  .m-only { display: inline; }
   .chat {
-    min-height: 460px;
+    min-height: 400px;
   }
   .chat-body {
     padding: 16px 14px 4px;

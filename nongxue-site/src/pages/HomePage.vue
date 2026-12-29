@@ -1,22 +1,58 @@
 <script setup>
 import { computed } from 'vue'
-import HeroArt from '../components/HeroArt.vue'
 import { COURSES, flattenCourse } from '../data/catalog'
 
 const stats = computed(() => ({
   courses: COURSES.knowledge.length,
-  sections: COURSES.knowledge.reduce((n, c) => n + flattenCourse('knowledge', c).items.length, 0)
+  sections: COURSES.knowledge.reduce((n, c) => n + flattenCourse('knowledge', c).items.length, 0),
+  models: 49
 }))
 
-const topPlates = [
-  { motif: 'fish', bg: 'linear-gradient(135deg, #eef4fa 0%, #f9fbfd 100%)' },
-  { motif: 'leaf', bg: 'linear-gradient(135deg, #f1f7ef 0%, #fbfcf8 100%)' },
-  { motif: 'lightCurve', bg: 'linear-gradient(135deg, #fbf7f0 0%, #fffdf9 100%)' }
-]
-const bottomPlates = [
-  { motif: 'punnett', bg: 'linear-gradient(135deg, #f2f4fb 0%, #fcfdff 100%)' },
-  { motif: 'triangle', bg: 'linear-gradient(135deg, #faf4ea 0%, #fffdf8 100%)' },
-  { motif: 'rice', bg: 'linear-gradient(135deg, #f0f7f0 0%, #fbfdf9 100%)' }
+const specimens = [
+  {
+    name: '鲤',
+    latin: 'Cyprinus carpio',
+    kind: '鱼类',
+    img: './home/spec-koi.webp',
+    w: 1100,
+    h: 612,
+    alt: '鲤 3D 标本模型',
+    to: { path: '/knowledge', query: { course: 'model-atlas', section: 'fish-1-1' } },
+    bg: '#ece4d7'
+  },
+  {
+    name: '绵羊',
+    latin: 'Ovis aries',
+    kind: '畜禽',
+    img: './home/spec-sheep.webp',
+    w: 1100,
+    h: 780,
+    alt: '绵羊 3D 标本模型',
+    to: { path: '/knowledge', query: { course: 'model-atlas', section: 'sheep-3-1' } },
+    bg: '#e9e7e0'
+  },
+  {
+    name: '植物细胞',
+    latin: 'Plant cell',
+    kind: '细胞',
+    img: './home/spec-cell.webp',
+    w: 1017,
+    h: 800,
+    alt: '植物细胞 3D 标本模型',
+    to: { path: '/knowledge', query: { course: 'model-atlas', section: 'cell-2-3' } },
+    bg: '#e6ebe1'
+  },
+  {
+    name: 'DNA',
+    latin: 'Double helix',
+    kind: '分子',
+    img: './home/spec-dna.webp',
+    w: 203,
+    h: 800,
+    alt: 'DNA 双螺旋 3D 标本模型',
+    to: { path: '/knowledge', query: { course: 'model-atlas', section: 'microbes-2-9' } },
+    bg: '#e8e7e5'
+  }
 ]
 
 const features = [
@@ -24,19 +60,14 @@ const features = [
     kicker: 'KNOWLEDGE',
     chip: '交互讲义',
     title: '一页讲义，模型可转',
-    desc: '农科模型馆把鱼类、畜禽、作物、细胞与分子做成写实 3D 模型，直接嵌进讲义：点序号看结构，拖动看形态，切视角看清剖切面。',
+    desc: '把鱼类、畜禽、作物、细胞与分子做成写实 3D 标本，直接嵌进讲义：点序号看结构，拖动看形态。',
     to: '/knowledge',
     cta: '进入知识库',
     img: './home/reader-model.webp',
     alt: '耕读农学交互讲义中的鱼类 3D 模型',
-    float: '3D 模型 · 可旋转标注',
     tone: 'light',
     reverse: false,
-    points: [
-      { icon: ['M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z', 'M4 7.5 12 12l8-4.5M12 12v9'], label: '3D 写实模型' },
-      { icon: ['M12 3 3 8l9 5 9-5-9-5Z', 'M3 13l9 5 9-5M3 17l9 5 9-5'], label: '定义定理成体系' },
-      { icon: ['M4 20h4L19 9l-4-4L4 16v4Z', 'M13.5 6.5l4 4'], label: '例题带完整推导' }
-    ]
+    points: ['3D 写实模型', '定义定理成体系', '例题带完整推导']
   },
   {
     kicker: 'CRAMMING',
@@ -47,14 +78,9 @@ const features = [
     cta: '进入考前速览',
     img: './home/cramming.webp',
     alt: '耕读农学考前速览页面',
-    float: '考前十分钟',
     tone: 'light',
     reverse: true,
-    points: [
-      { icon: ['M13 2 4 14h7l-1 8 9-12h-7l1-8Z'], label: '三步判读' },
-      { icon: ['M4 12l5 5L20 6'], label: '通法 + 易错点' },
-      { icon: ['M6 3h9l4 4v14H6V3Z', 'M15 3v4h4M9 12h7M9 16h7'], label: '一页一章' }
-    ]
+    points: ['三步判读', '通法 + 易错点', '一页一章']
   },
   {
     kicker: 'EXERCISES',
@@ -65,14 +91,9 @@ const features = [
     cta: '进入习题库',
     img: './home/exercise.webp',
     alt: '耕读农学题集题型专题页面',
-    float: '例练成对',
     tone: 'light',
     reverse: false,
-    points: [
-      { icon: ['M12 3 3 8l9 5 9-5-9-5Z', 'M3 13l9 5 9-5'], label: '分层专题' },
-      { icon: ['M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1', 'M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'], label: '前置知识直达' },
-      { icon: ['M4 20h4L19 9l-4-4L4 16v4Z', 'M13.5 6.5l4 4'], label: '配套练习' }
-    ]
+    points: ['分层专题', '前置知识直达', '配套练习']
   },
   {
     kicker: 'AI TUTOR',
@@ -83,14 +104,9 @@ const features = [
     cta: '体验 AI 伴学',
     img: './home/ai.webp',
     alt: '耕读农学 AI 伴学对话与出处',
-    float: '原文摘录 · 出处直达',
     tone: 'dark',
     reverse: true,
-    points: [
-      { icon: ['M4 5h16v11H9l-5 4V5Z', 'M8 9h8M8 12h5'], label: '原文摘录' },
-      { icon: ['M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1', 'M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'], label: '出处直达' },
-      { icon: ['M13 2 4 14h7l-1 8 9-12h-7l1-8Z'], label: '离线可用' }
-    ]
+    points: ['原文摘录', '出处直达', '离线可用']
   },
   {
     kicker: 'EXAM BUILDER',
@@ -101,14 +117,9 @@ const features = [
     cta: '打开智能组卷',
     img: './home/exam.webp',
     alt: '耕读农学智能组卷生成的试卷与答案',
-    float: '一键成卷',
     tone: 'dark',
     reverse: false,
-    points: [
-      { icon: ['M4 7h10M18 7h2M4 17h2M10 17h10', 'M14 4v6M8 14v6'], label: '范围 / 题量自定' },
-      { icon: ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'], label: '答案随时展开' },
-      { icon: ['M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4'], label: '每次都不一样' }
-    ]
+    points: ['范围 / 题量自定', '答案随时展开', '每次都不一样']
   }
 ]
 
@@ -119,28 +130,62 @@ function scrollToFeatures() {
 
 <template>
   <div class="home">
-    <!-- 首屏：六幅线稿 + 一句宣言，单焦点 -->
+    <!-- 首屏：标本陈列 × 编辑排版，单焦点 -->
     <section class="hero">
       <div class="page-frame hero-inner">
-        <div class="hero-plates">
-          <div v-for="(p, i) in topPlates" :key="'t' + i" class="plate" :style="{ background: p.bg }">
-            <HeroArt :motif="p.motif" />
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-line"></span>
+            <span>华中农业大学 · 农学课程复习站</span>
+          </div>
+
+          <h1 class="hero-title serif">耕读<span class="hero-accent">农学</span></h1>
+          <p class="hero-sub serif"><em>is all you need.</em></p>
+
+          <p class="hero-lead">写实 3D 标本，嵌进每一节<br />可读、可练、可检索的农科讲义。</p>
+
+          <div class="hero-actions">
+            <RouterLink to="/knowledge" class="hero-cta">
+              <span>进入知识库</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </RouterLink>
+            <RouterLink to="/ai" class="hero-ghost">试问 AI 伴学 <span aria-hidden="true">→</span></RouterLink>
+          </div>
+
+          <div class="hero-stats" aria-label="站点数据">
+            <span class="stat"><b class="serif">{{ stats.courses }}</b><i>门课程</i></span>
+            <span class="stat"><b class="serif">{{ stats.sections }}</b><i>节讲义</i></span>
+            <span class="stat"><b class="serif">{{ stats.models }}</b><i>件 3D 标本</i></span>
           </div>
         </div>
 
-        <div class="hero-center">
-          <h1 class="hero-tagline serif">耕读<span class="hero-accent">农学</span> is all you need</h1>
-          <a class="hero-scroll" href="#features" @click.prevent="scrollToFeatures">
-            <span>探索产品功能</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
-          </a>
+        <div class="hero-gallery" aria-label="农科 3D 标本">
+          <RouterLink
+            v-for="(s, i) in specimens"
+            :key="s.name"
+            :to="s.to"
+            class="specimen"
+            :style="{ '--spec-bg': s.bg }"
+          >
+            <span class="specimen-no">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span class="specimen-kind">{{ s.kind }}</span>
+            <span class="specimen-stage">
+              <img :src="s.img" :alt="s.alt" :width="s.w" :height="s.h" decoding="async" />
+            </span>
+            <span class="specimen-meta">
+              <b class="serif">{{ s.name }}</b>
+              <em>{{ s.latin }}</em>
+            </span>
+          </RouterLink>
         </div>
+      </div>
 
-        <div class="hero-plates">
-          <div v-for="(p, i) in bottomPlates" :key="'b' + i" class="plate" :style="{ background: p.bg }">
-            <HeroArt :motif="p.motif" />
-          </div>
-        </div>
+      <div class="page-frame hero-foot">
+        <a class="hero-scroll" href="#features" @click.prevent="scrollToFeatures">
+          <span>探索产品功能</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
+        </a>
+        <span class="hero-foot-tags">3D 模型 · 交互讲义 · 考前速览 · 智能组卷</span>
       </div>
     </section>
 
@@ -156,9 +201,9 @@ function scrollToFeatures() {
           <div class="feature-copy">
             <div class="kicker-row">
               <span class="kicker">{{ f.kicker }}</span>
-              <span class="chip">{{ f.chip }}</span>
+              <span class="kicker-cn">{{ f.chip }}</span>
             </div>
-            <h2 class="feature-title">{{ f.title }}</h2>
+            <h2 class="feature-title serif">{{ f.title }}</h2>
             <p class="feature-desc">{{ f.desc }}</p>
             <RouterLink :to="f.to" class="feature-cta">
               {{ f.cta }}
@@ -170,16 +215,13 @@ function scrollToFeatures() {
             <div class="shot-frame">
               <img :src="f.img" :alt="f.alt" loading="lazy" decoding="async" width="1200" height="825" />
             </div>
-            <span class="float-tag"><i></i>{{ f.float }}</span>
           </div>
         </div>
 
         <div class="feature-points">
-          <div v-for="p in f.points" :key="p.label" class="point">
-            <span class="point-icon">
-              <svg v-for="(d, di) in p.icon" :key="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="d" /></svg>
-            </span>
-            <span class="point-label">{{ p.label }}</span>
+          <div v-for="(p, pi) in f.points" :key="p" class="point">
+            <span class="point-num">{{ String(pi + 1).padStart(2, '0') }}</span>
+            <span class="point-label">{{ p }}</span>
           </div>
         </div>
       </section>
@@ -192,67 +234,287 @@ function scrollToFeatures() {
   overflow: hidden;
 }
 
-/* ---------- 首屏 ---------- */
+/* ---------- 首屏：标本图录 ---------- */
 .hero {
   position: relative;
+  background: #f7f3ea;
+  border-bottom: 1px solid rgba(18, 32, 58, 0.08);
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(48% 70% at 84% 22%, rgba(170, 98, 38, 0.11), transparent 65%),
+    radial-gradient(46% 60% at 8% 88%, rgba(22, 35, 63, 0.065), transparent 62%);
+  pointer-events: none;
 }
 .hero-inner {
-  padding-top: 42px;
-  padding-bottom: 22px;
-  text-align: center;
-}
-.hero-plates {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: clamp(36px, 6vw, 84px);
+  align-items: center;
+  padding-top: 64px;
+  padding-bottom: 48px;
 }
-.plate {
-  aspect-ratio: 16 / 10;
+
+.hero-eyebrow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03), 0 12px 30px -24px rgba(15, 26, 48, 0.28);
-  overflow: hidden;
-  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  gap: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: #7a6f5e;
 }
-.plate:hover {
-  transform: translateY(-3px);
-  border-color: #b9c5d6;
-  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03), 0 22px 42px -26px rgba(15, 26, 48, 0.34);
+.eyebrow-line {
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
 }
-.hero-center {
-  padding: 34px 0 36px;
-}
-.hero-tagline {
-  margin: 0;
-  font-size: clamp(34px, 5vw, 68px);
+.hero-title {
+  margin: 24px 0 0;
+  font-size: clamp(60px, 7.4vw, 94px);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  color: #111820;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #101c30;
 }
 .hero-accent {
   color: var(--accent);
+}
+.hero-sub {
+  margin: 8px 0 0;
+  font-size: clamp(27px, 3.3vw, 43px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #303a4c;
+}
+.hero-sub em {
+  font-style: italic;
+}
+.hero-lead {
+  max-width: 460px;
+  margin: 24px 0 0;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: #596172;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  margin-top: 30px;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fbf8f2;
+  background: #101c30;
+  border-radius: 3px;
+  box-shadow: 0 14px 26px -18px rgba(16, 28, 48, 0.55);
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+.hero-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.22s ease;
+}
+.hero-cta:hover {
+  background: #1b2a44;
+  transform: translateY(-1px);
+}
+.hero-cta:hover svg {
+  transform: translateX(3px);
+}
+.hero-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 14px;
+  color: #3f4a5c;
+  border-bottom: 1px solid rgba(63, 74, 92, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.hero-ghost span {
+  transition: transform 0.2s ease;
+}
+.hero-ghost:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.hero-ghost:hover span {
+  transform: translateX(3px);
+}
+.hero-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  margin-top: 40px;
+  color: #7b7161;
+}
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.stat b {
+  font-size: 23px;
+  font-weight: 700;
+  color: #1a2942;
+  line-height: 1;
+}
+.stat i {
+  font-style: normal;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+.stat + .stat {
+  padding-left: 22px;
+  border-left: 1px solid rgba(18, 32, 58, 0.16);
+}
+
+.hero-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.specimen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 42%, rgba(255, 253, 248, 0.7), transparent 70%),
+    linear-gradient(155deg, #fbf8f2 0%, var(--spec-bg, #ece6db) 60%, #e4dccf 100%);
+  border: 1px solid rgba(18, 32, 58, 0.12);
+  border-radius: 4px;
+  box-shadow: 0 20px 36px -30px rgba(18, 32, 58, 0.4);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.specimen:nth-child(2),
+.specimen:nth-child(4) {
+  margin-top: 26px;
+}
+.specimen:hover {
+  transform: translateY(-4px);
+  border-color: rgba(18, 32, 58, 0.24);
+  box-shadow: 0 28px 46px -28px rgba(18, 32, 58, 0.42);
+}
+.specimen-no {
+  position: absolute;
+  top: 11px;
+  left: 13px;
+  z-index: 2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(18, 32, 58, 0.42);
+}
+.specimen-kind {
+  position: absolute;
+  top: 11px;
+  right: 13px;
+  z-index: 2;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(18, 32, 58, 0.48);
+}
+.specimen-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  padding: 24px 16px 6px;
+  overflow: hidden;
+}
+.specimen-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 16px 16px rgba(18, 32, 58, 0.2));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* DNA 竖长：裁成局部特写，撑满画面 */
+.specimen:nth-child(4) .specimen-stage img {
+  object-fit: cover;
+}
+.specimen:hover .specimen-stage img {
+  transform: scale(1.045);
+}
+.specimen-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px 11px;
+  border-top: 1px solid rgba(18, 32, 58, 0.09);
+  background: rgba(255, 252, 246, 0.55);
+}
+.specimen-meta b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #152238;
+  white-space: nowrap;
+}
+.specimen-meta em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 11px;
+  color: #7b705f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
 }
 .hero-scroll {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 26px;
-  font-size: 13.5px;
-  letter-spacing: 0.03em;
-  color: #4f5b6e;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #6c6253;
   transition: color 0.2s ease;
 }
 .hero-scroll:hover {
   color: var(--ink);
 }
 .hero-scroll svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   animation: nudge 2.4s ease-in-out infinite;
+}
+.hero-foot-tags {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #8a8071;
 }
 @keyframes nudge {
   0%, 100% { transform: translateY(0); }
@@ -260,36 +522,30 @@ function scrollToFeatures() {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-scroll svg { animation: none; }
-  .plate { transition: none; }
+  .specimen, .specimen-stage img { transition: none; }
 }
 
 /* ---------- 功能段 ---------- */
 .feature {
-  padding: 84px 0 72px;
+  padding: 88px 0 74px;
 }
 .feature.dark {
-  margin-top: 12px;
   color: #e8edf5;
   background-color: #0d1a30;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: -1px -1px;
-}
-.feature + .feature.dark {
-  margin-top: 0;
-}
-.feature.dark:first-of-type {
-  margin-top: 0;
+    radial-gradient(60% 70% at 78% 18%, rgba(170, 98, 38, 0.14), transparent 68%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  background-position: center, -1px -1px, -1px -1px;
 }
 .feature-inner {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 40px;
   display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: 72px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(40px, 6vw, 84px);
   align-items: center;
 }
 .feature.reverse .feature-copy {
@@ -301,101 +557,102 @@ function scrollToFeatures() {
 .kicker-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .kicker {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: #6c7789;
-}
-.chip {
-  display: inline-block;
-  padding: 3px 9px;
-  font-size: 12.5px;
-  line-height: 1.4;
   color: var(--accent);
-  background: #fdf4ea;
-  border: 1px solid #efd4b6;
-  border-radius: 4px;
+}
+.kicker-cn {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: #8a8172;
+}
+.kicker-cn::before {
+  content: '/';
+  margin-right: 10px;
+  color: rgba(18, 32, 58, 0.25);
 }
 .feature.dark .kicker {
+  color: #dd9a56;
+}
+.feature.dark .kicker-cn {
   color: #8fa0bd;
 }
-.feature.dark .chip {
-  color: #ffc37a;
-  background: rgba(200, 117, 31, 0.16);
-  border-color: rgba(255, 190, 110, 0.32);
+.feature.dark .kicker-cn::before {
+  color: rgba(255, 255, 255, 0.22);
 }
 .feature-title {
   margin: 18px 0 16px;
-  font-size: clamp(30px, 3.6vw, 46px);
-  font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  font-size: clamp(30px, 3.3vw, 43px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 .feature.dark .feature-title {
-  color: #f4f7fc;
+  color: #f5f8fd;
 }
 .feature-desc {
+  max-width: 430px;
   margin: 0 0 28px;
-  font-size: 15.5px;
-  line-height: 1.9;
-  color: #4e5a6d;
+  font-size: 15px;
+  line-height: 1.95;
+  color: #566073;
 }
 .feature.dark .feature-desc {
-  color: #b9c6da;
+  color: #b7c4d8;
 }
 .feature-cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 24px;
-  font-size: 14.5px;
+  padding: 11px 20px;
+  font-size: 14px;
   font-weight: 600;
-  color: #fff;
+  color: #fbf8f2;
   background: var(--ink);
-  border-radius: 6px;
+  border-radius: 3px;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .feature-cta svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   transition: transform 0.2s ease;
 }
 .feature-cta:hover {
-  background: #000;
-  color: #fff;
+  background: #0b1424;
+  color: #fbf8f2;
 }
 .feature-cta:hover svg {
   transform: translateX(3px);
 }
 .feature.dark .feature-cta {
-  background: #f4f7fc;
+  background: #f4f1ea;
   color: #0d1a30;
 }
 .feature.dark .feature-cta:hover {
-  background: #fff;
+  background: #ffffff;
   color: #0d1a30;
 }
-
 .feature-visual {
   position: relative;
   min-width: 0;
 }
 .shot-frame {
-  border: 1px solid #dde3ec;
-  border-radius: 12px;
+  border: 1px solid rgba(18, 32, 58, 0.13);
+  border-radius: 6px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 30px 70px -32px rgba(15, 26, 48, 0.38), 0 2px 6px rgba(15, 26, 48, 0.04);
+  box-shadow: 0 26px 54px -36px rgba(18, 32, 58, 0.45);
 }
 .feature.dark .shot-frame {
   border-color: rgba(255, 255, 255, 0.14);
   background: #131f36;
-  box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 32px 60px -34px rgba(0, 0, 0, 0.6);
 }
 .shot-frame img {
   display: block;
@@ -405,160 +662,219 @@ function scrollToFeatures() {
   object-fit: cover;
   object-position: top center;
 }
-.float-tag {
-  position: absolute;
-  left: -14px;
-  bottom: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid #dde3ec;
-  border-radius: 999px;
-  box-shadow: 0 10px 26px -12px rgba(15, 26, 48, 0.35);
-}
-.float-tag i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.feature.reverse .float-tag {
-  left: auto;
-  right: -14px;
-}
-.feature.dark .float-tag {
-  color: #eef3fb;
-  background: #16243e;
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6);
-}
 
 .feature-points {
   max-width: 1200px;
   margin: 44px auto 0;
-  padding: 28px 40px 0;
+  padding: 26px 40px 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  border-top: 1px solid rgba(15, 26, 48, 0.09);
-}
-.feature.dark .feature-points {
-  border-top-color: rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(18, 32, 58, 0.12);
 }
 .point {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 24px;
   min-width: 0;
+  border-left: 1px solid rgba(18, 32, 58, 0.11);
 }
-.point-icon {
+.point:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.point-num {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid #dce2ea;
-  border-radius: 9px;
-  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03);
-}
-.point-icon svg {
-  width: 19px;
-  height: 19px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--accent);
 }
 .point-label {
-  font-size: 14.5px;
-  color: #344052;
+  font-size: 14px;
+  color: #3a4558;
+  letter-spacing: 0.01em;
 }
-.feature.dark .point-icon {
-  color: #ffc37a;
-  background: #15233c;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: none;
+.feature.dark .feature-points {
+  border-top-color: rgba(255, 255, 255, 0.15);
+}
+.feature.dark .point {
+  border-left-color: rgba(255, 255, 255, 0.13);
+}
+.feature.dark .point-num {
+  color: #dd9a56;
 }
 .feature.dark .point-label {
-  color: #dbe4f3;
+  color: #d6dfee;
 }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 1000px) {
-  .feature-inner {
+@media (max-width: 1080px) {
+  .hero-inner {
     gap: 44px;
   }
-  .feature-points {
+  .hero-stats {
     gap: 16px;
   }
+  .stat + .stat {
+    padding-left: 16px;
+  }
+  .feature-inner {
+    gap: 48px;
+  }
 }
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   .hero-inner {
-    padding-top: 26px;
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding-top: 44px;
+    padding-bottom: 30px;
   }
-  .hero-plates {
-    gap: 12px;
+  .hero-copy {
+    text-align: center;
   }
-  .plate {
-    border-radius: 6px;
+  .hero-eyebrow,
+  .hero-actions,
+  .hero-stats {
+    justify-content: center;
   }
-  .hero-center {
-    padding: 26px 0 28px;
+  .hero-lead {
+    margin-left: auto;
+    margin-right: auto;
   }
-  .hero-scroll {
-    margin-top: 18px;
+  .hero-gallery {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .hero-foot {
+    padding-bottom: 18px;
   }
   .feature {
-    padding: 56px 0 48px;
+    padding: 60px 0 52px;
   }
   .feature-inner {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 32px;
     padding: 0 22px;
   }
   .feature.reverse .feature-copy,
   .feature.reverse .feature-visual {
     order: 0;
   }
-  .feature-title {
-    margin: 12px 0 12px;
-    font-size: 30px;
-  }
   .feature-desc {
+    max-width: none;
     margin-bottom: 22px;
     font-size: 14.5px;
   }
-  .float-tag,
-  .feature.reverse .float-tag {
-    left: 14px;
-    right: auto;
-    bottom: 14px;
-    padding: 6px 12px;
-    font-size: 12px;
-  }
   .feature-points {
     margin-top: 30px;
-    padding: 22px 22px 0;
+    padding: 12px 22px 0;
     grid-template-columns: 1fr;
-    gap: 16px;
+  }
+  .point {
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid rgba(18, 32, 58, 0.09);
+  }
+  .point:first-child {
+    border-top: 0;
+  }
+  .feature.dark .point {
+    border-left: 0;
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+  .feature.dark .point:first-child {
+    border-top: 0;
   }
   .feature.dark {
-    background-size: 40px 40px;
+    background-size: auto, 40px 40px, 40px 40px;
   }
 }
-@media (max-width: 520px) {
-  .hero-tagline {
-    font-size: 31px;
+@media (max-width: 560px) {
+  .hero-title {
+    font-size: 56px;
+    margin-top: 18px;
   }
-  .hero-scroll {
-    font-size: 12.5px;
+  .hero-sub {
+    font-size: 26px;
   }
-  .feature-cta {
+  .hero-lead {
+    margin-top: 18px;
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+  .hero-actions {
+    margin-top: 24px;
+    gap: 14px 20px;
+  }
+  .hero-cta {
     padding: 12px 20px;
+  }
+  .hero-stats {
+    margin-top: 30px;
+    gap: 14px;
+  }
+  .stat b {
+    font-size: 20px;
+  }
+  .stat + .stat {
+    padding-left: 14px;
+  }
+  .hero-gallery {
+    gap: 10px;
+  }
+  .specimen:nth-child(2),
+  .specimen:nth-child(4) {
+    margin-top: 0;
+  }
+  .specimen-stage {
+    padding: 20px 12px 4px;
+  }
+  .specimen-meta {
+    padding: 8px 10px 9px;
+  }
+  .specimen-meta b {
+    font-size: 15px;
+  }
+  .specimen-meta em {
+    font-size: 10px;
+  }
+  .specimen-no,
+  .specimen-kind {
+    top: 8px;
+    font-size: 9.5px;
+  }
+  .specimen-no {
+    left: 10px;
+  }
+  .specimen-kind {
+    right: 10px;
+  }
+  .hero-foot {
+    justify-content: center;
+    padding-bottom: 16px;
+  }
+  .hero-foot-tags {
+    display: none;
+  }
+  .feature-title {
+    font-size: 28px;
+  }
+}
+@media (max-width: 380px) {
+  .specimen-meta em {
+    display: none;
+  }
+  .hero-stats {
+    gap: 10px;
+  }
+  .stat + .stat {
+    padding-left: 10px;
+  }
+  .stat i {
+    font-size: 10.5px;
   }
 }
 </style>

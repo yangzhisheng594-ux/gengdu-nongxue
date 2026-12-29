@@ -1,13 +1,13 @@
 :root {
-  --bg: #fbfbfa;
+  --bg: #f7f3ea;
   --paper: #ffffff;
   --ink: #16233f;
   --ink-2: #33405a;
   --text: #232830;
   --muted: #7c8597;
-  --line: #e2e5ea;
-  --line-soft: #eef0f3;
-  --accent: #c8751f;
+  --line: #e4ded2;
+  --line-soft: #efebe2;
+  --accent: #a96227;
   --navy: #1f3159;
   --navy-deep: #14213a;
   --radius: 4px;
@@ -35,8 +35,8 @@ body {
   color: var(--text);
   background-color: var(--bg);
   background-image:
-    linear-gradient(to right, rgba(31, 49, 89, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(31, 49, 89, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(31, 49, 89, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 49, 89, 0.032) 1px, transparent 1px);
   background-size: 56px 56px;
   font-size: 15px;
   line-height: 1.7;
