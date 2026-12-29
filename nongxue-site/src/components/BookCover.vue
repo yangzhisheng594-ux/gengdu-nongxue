@@ -1,14 +1,16 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+const props = defineProps({
   course: { type: Object, required: true }
 })
+const longTitle = computed(() => String(props.course.title || '').length > 6)
 </script>
 
 <template>
   <div class="book" :style="{ background: course.cover.bg, color: course.cover.ink }">
     <span class="book-spine" aria-hidden="true"></span>
     <div class="book-top">
-      <h3 class="book-title">{{ course.title }}</h3>
+      <h3 class="book-title" :class="{ long: longTitle }">{{ course.title }}</h3>
       <svg class="book-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h4.2c1.5 0 2.8 1.3 2.8 2.8V20c0-1.1-.9-2-2-2H5a1.5 1.5 0 0 1-1.5-1.5v-11Z" />
         <path d="M20.5 5.5A1.5 1.5 0 0 0 19 4h-4.2c-1.5 0-2.8 1.3-2.8 2.8V20c0-1.1.9-2 2-2H19a1.5 1.5 0 0 0 1.5-1.5v-11Z" />
@@ -171,6 +173,11 @@ defineProps({
   letter-spacing: 0.04em;
   line-height: 1.2;
 }
+.book-title.long {
+  font-size: 20px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
 .book-icon {
   flex-shrink: 0;
   opacity: 0.85;
@@ -194,6 +201,9 @@ defineProps({
   }
   .book-title {
     font-size: 17px;
+  }
+  .book-title.long {
+    font-size: 13px;
   }
   .book-en {
     font-size: 10px;

@@ -139,7 +139,7 @@ const HTML = (p) => `<!doctype html>
     </div>
   </aside>
 </div>
-<p class="hint">${p.hint}</p>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）· 拖动旋转 · 双击复位</p>
 <script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>window.AGR_PAGE = ${JSON.stringify(p.cfg, null, 2).replace(/</g, '\\u003c')};</script>
 <script src="./vendor/agri-viewer.js?v=20261229"></script>
@@ -823,7 +823,7 @@ const PAGES = [
       normalize: 1.7, camDist: 3.05, baseY: -0.32, baseX: -0.06, defaultView: 'obl', views: ANIMAL_VIEWS,
       variants: [
         { tab: '蟹', var: 'AGR_MODEL_CRAB', camDist: 2.25, name: '蟹', sub: '甲壳纲 · 十足目 · 3D 模型', intro: '蟹的头胸部发达，背覆头胸甲，腹部退化并折贴在头胸甲腹面；有 1 对螯足和 4 对步足。', parts: crabParts },
-        { tab: '龙虾', var: 'AGR_MODEL_LOBSTER', camDist: 2.2, name: '龙虾', sub: '甲壳纲 · 十足目 · 3D 模型', intro: '龙虾体呈圆筒形，头胸甲坚硬，触角发达，第 1 对步足为强大的螯足，腹部发达，末端为尾扇。', parts: lobsterParts },
+        { tab: '龙虾', var: 'AGR_MODEL_LOBSTER', camDist: 3.0, name: '龙虾', sub: '甲壳纲 · 十足目 · 3D 模型', intro: '龙虾体呈圆筒形，头胸甲坚硬，触角发达，第 1 对步足为强大的螯足，腹部发达，末端为尾扇。', parts: lobsterParts },
         { tab: '章鱼', var: 'AGR_MODEL_OCTOPUS', camDist: 2.65, name: '章鱼', sub: '头足纲 · 八腕目 · 3D 模型', intro: '章鱼身体分头、足和胴部；胴部呈囊状，头侧有发达的眼，口周围有 8 条腕，腕内侧具吸盘。', parts: octopusParts },
         { tab: '海龟', var: 'AGR_MODEL_SEATURTLE', camDist: 2.8, name: '海龟', sub: '爬行纲 · 龟鳖目 · 3D 模型', intro: '海龟背覆坚硬的背甲，腹面为腹甲；四肢演化为桨状鳍足，适于海洋中游泳，尾短。', parts: seaturtleParts },
         { tab: '水母', var: 'AGR_MODEL_JELLYFISH', camDist: 3.5, name: '水母', sub: '刺胞动物 · 钵水母纲 · 3D 模型', intro: '水母躯体呈伞状，称伞部；伞缘垂有触手，伞下中央有口和口腕，触手上有刺细胞，可用于捕食和防御。', parts: jellyfishParts },

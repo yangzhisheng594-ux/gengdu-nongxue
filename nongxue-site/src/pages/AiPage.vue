@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { COURSES, flattenCourse } from '../data/catalog'
 import { getRaw } from '../content'
@@ -7,6 +7,11 @@ import { getRaw } from '../content'
 const router = useRouter()
 
 // —— 构建本地检索索引（把讲义模板转成纯文本段落）——
+// 检索时统一去空白/标点并小写：让“9:3:3:1”与“9 : 3 : 3 : 1”、atp 与 ATP 能互相命中
+function norm(s) {
+  return String(s).toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '')
+}
+
 const index = []
 for (const c of COURSES.knowledge) {
   for (const s of flattenCourse('knowledge', c).items) {
@@ -34,13 +39,14 @@ for (const c of COURSES.knowledge) {
       num: s.num,
       secTitle: s.title,
       to: `/knowledge?course=${c.slug}&section=${s.slug}`,
-      paras
+      paras,
+      nparas: paras.map(norm)
     })
   }
 }
 
 function terms(q) {
-  const clean = q.replace(/[，。？！、；：,.?!;:\s"“”'‘’（）()【】\[\]《》<>]/g, '')
+  const clean = norm(q)
   if (clean.length === 1) return [clean]
   const set = new Set()
   for (let i = 0; i < clean.length - 1; i++) set.add(clean.slice(i, i + 2))
@@ -50,21 +56,30 @@ function terms(q) {
 function search(q) {
   const ts = terms(q)
   if (!ts.length) return []
+  // 纯数字二元词（如 9:3:3:1 里的 33、31）容易误撞 3.3.1 这类编号：混合查询须至少命中一个非数字词
+  const textTs = ts.filter((t) => !/^\d+$/.test(t))
   const scored = []
   for (const doc of index) {
     let titleScore = 0
-    const title = doc.courseTitle + doc.secTitle
+    const title = norm(doc.courseTitle + doc.secTitle)
     for (const t of ts) if (title.includes(t)) titleScore += 3
+    const titleHasText = textTs.some((t) => title.includes(t))
     let best = { score: 0, text: '' }
     // 多词查询至少命中 2 个二元词才算段落相关：单个偶然相同的二元词（如 \qquad 里的 qq）不应算命中
     const need = ts.length > 1 ? 2 : 1
-    for (const p of doc.paras) {
+    for (let pi = 0; pi < doc.nparas.length; pi++) {
+      const p = doc.nparas[pi]
+      if (textTs.length && !textTs.some((t) => p.includes(t))) continue
       let sc = 0
       for (const t of ts) if (p.includes(t)) sc += 1
-      if (sc >= need && sc > best.score) best = { score: sc, text: p }
+      if (sc >= need && sc > best.score) best = { score: sc, text: doc.paras[pi] }
     }
     const total = titleScore + best.score
-    if (total > 0) scored.push({ doc, total, excerpt: best.text || doc.paras[0] || '' })
+    // 仅标题命中时，需要标题命中至少两个二元词（或单词查询）；含中文/字母词时还须目标题真的含这类词
+    const titleOnlyOk = textTs.length
+      ? (ts.length === 1 ? titleHasText : titleScore >= 6 && titleHasText)
+      : (titleScore >= 6 || (ts.length === 1 && titleScore > 0))
+    if (total > 0 && (best.score > 0 || titleOnlyOk)) scored.push({ doc, total, excerpt: best.text || doc.paras[0] || '' })
   }
   scored.sort((a, b) => b.total - a.total)
   return scored.slice(0, 2)
@@ -72,9 +87,10 @@ function search(q) {
 
 function clip(text, q, max = 110) {
   const ts = terms(q)
+  const hay = text.toLowerCase()
   let at = -1
   for (const t of ts) {
-    const i = text.indexOf(t)
+    const i = hay.indexOf(t)
     if (i > -1 && (at === -1 || i < at)) at = i
   }
   let start = Math.max(0, at - 24)
@@ -87,7 +103,7 @@ function clip(text, q, max = 110) {
 const messages = ref([
   {
     role: 'ai',
-    text: '你好，我是耕读农学的本地伴学助手。把复习里卡住的问题发给我，我会在 8 门课的讲义里找最相关的段落，并给出可以直接跳转的小节。',
+    text: `你好，我是耕读农学的本地伴学助手。把复习里卡住的问题发给我，我会在 ${COURSES.knowledge.length} 门课的讲义里找最相关的段落，并给出可以直接跳转的小节。`,
     links: []
   }
 ])
@@ -124,25 +140,19 @@ async function ask(q) {
 function go(to) {
   router.push(to)
 }
-
-const features = computed(() => [
-  { title: '智能组卷', desc: '从讲义例题里抽题，生成一套可显示答案的练习卷。', to: '/exam', goLabel: '去组卷 →' },
-  { title: '我的收藏', desc: '做讲义例题时点过 ☆ 的题目，都收在「我的」里。', to: '/profile', goLabel: '看收藏 →' },
-  { title: '回到知识库', desc: '按课程—章—节系统过一遍，比零散问答更稳。', to: '/knowledge', goLabel: '打开知识库 →' }
-])
 </script>
 
 <template>
   <div class="ai-page page-frame">
-    <header class="ai-head">
-      <div class="eyebrow">AI 伴学 · 本地检索版</div>
-      <h1 class="ai-title serif">卡住的地方，先定位到该看哪一节</h1>
-      <p class="ai-sub">
-        本站是离线复刻站，不调用云端大模型。助手用本地全文检索在 {{ index.length }} 节讲义里找最相关的段落并给出处，答案可回查。
-      </p>
-    </header>
+    <div class="ai-wrap">
+      <header class="ai-head">
+        <div class="eyebrow">AI 伴学 · 本地检索版</div>
+        <h1 class="ai-title serif">卡住的地方，先定位到该看哪一节</h1>
+        <p class="ai-sub">
+          不调用云端大模型：助手在 {{ index.length }} 节讲义里做本地全文检索，回答只摘原文并给出处，点一下就能回到对应小节。
+        </p>
+      </header>
 
-    <div class="ai-grid">
       <section class="chat">
         <div ref="chatRef" class="chat-body">
           <div v-for="(m, i) in messages" :key="i" class="msg" :class="m.role">
@@ -167,64 +177,54 @@ const features = computed(() => [
         <p class="chat-note">本地检索演示：回答由本站讲义原文摘录拼接，不联网、不生成新内容。</p>
       </section>
 
-      <aside class="side">
-        <div v-for="f in features" :key="f.title" class="side-card">
-          <h3 class="side-title serif">{{ f.title }}</h3>
-          <p class="side-desc">{{ f.desc }}</p>
-          <RouterLink :to="f.to" class="side-go">{{ f.goLabel }}</RouterLink>
-        </div>
-        <div class="side-card side-note">
-          <h3 class="side-title serif">使用建议</h3>
-          <ul class="side-list">
-            <li>提问尽量带学科名词，检索更准。</li>
-            <li>回答里的出处链接可直接跳到对应小节。</li>
-            <li>需要整章复习时，回知识库按目录读。</li>
-          </ul>
-        </div>
-      </aside>
+      <nav class="ai-links" aria-label="相关工具">
+        <RouterLink to="/exam" class="ai-link">需要刷题？去智能组卷 →</RouterLink>
+        <RouterLink to="/profile" class="ai-link">看我的收藏 →</RouterLink>
+        <RouterLink to="/knowledge" class="ai-link">回知识库按目录读 →</RouterLink>
+      </nav>
     </div>
   </div>
 </template>
 
 <style scoped>
 .ai-page {
-  padding-top: 36px;
+  padding-top: 34px;
+}
+.ai-wrap {
+  max-width: 860px;
+  margin: 0 auto;
 }
 .ai-head {
-  margin-bottom: 26px;
+  margin-bottom: 22px;
+  text-align: center;
 }
 .ai-title {
   margin: 8px 0 10px;
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
 }
 .ai-sub {
-  margin: 0;
-  max-width: 720px;
-  font-size: 14.5px;
+  margin: 0 auto;
+  max-width: 680px;
+  font-size: 14px;
   line-height: 1.85;
   color: #5a6373;
-}
-.ai-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 24px;
-  align-items: start;
 }
 .chat {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px -42px rgba(15, 26, 48, 0.35);
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  min-height: 520px;
 }
 .chat-body {
   flex: 1;
   padding: 22px 22px 8px;
-  max-height: 460px;
+  max-height: 430px;
   overflow-y: auto;
 }
 .msg {
@@ -279,7 +279,7 @@ const features = computed(() => [
   padding: 6px 10px;
   background: #fff;
   border: 1px solid #d5dbe6;
-  border-radius: 3px;
+  border-radius: 4px;
   font-size: 13px;
   color: var(--navy);
   cursor: pointer;
@@ -319,7 +319,7 @@ const features = computed(() => [
   min-width: 0;
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 4px;
   font-size: 14.5px;
   outline: none;
   font-family: inherit;
@@ -336,64 +336,31 @@ const features = computed(() => [
   font-size: 12px;
   color: var(--muted);
 }
-.side {
+.ai-links {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.side-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 18px 18px 16px;
-}
-.side-title {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.side-desc {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  line-height: 1.75;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 22px;
+  font-size: 13px;
   color: #5a6373;
 }
-.side-go {
-  font-size: 13px;
+.ai-link:hover {
   color: var(--accent);
-  font-weight: 600;
-}
-.side-note {
-  background: #f8f6f2;
-  border-color: #e6dfd2;
-}
-.side-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13.5px;
-  line-height: 1.85;
-  color: #4a5364;
-}
-@media (max-width: 960px) {
-  .ai-grid {
-    grid-template-columns: 1fr;
-  }
-  .side {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
 }
 @media (max-width: 760px) {
   .ai-page {
     padding-top: 22px;
   }
   .ai-title {
-    font-size: 26px;
+    font-size: 25px;
+  }
+  .chat {
+    min-height: 460px;
   }
   .chat-body {
     padding: 16px 14px 4px;
-    max-height: 420px;
+    max-height: 360px;
   }
   .chat-chips,
   .chat-input {
@@ -404,8 +371,10 @@ const features = computed(() => [
     max-width: 88%;
     font-size: 14px;
   }
-  .side {
-    grid-template-columns: 1fr;
+  .ai-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }
 }
 </style>

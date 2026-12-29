@@ -11,15 +11,10 @@ const route = useRoute()
 const router = useRouter()
 
 const LIB_TITLE = { knowledge: '知识库', exercise: '习题库', cramming: '速览' }
-const LIB_SUB = {
-  knowledge: '按课程—章—节编排的系统讲义，含定义、定理、例题与交互演示。',
-  exercise: '按题型组织的习题专题：先看前置知识，再练同类题。',
-  cramming: '考前十分钟翻一页：判读步骤、通法与易错点。'
-}
 const TABS = [
-  { lib: 'knowledge', to: '/knowledge', label: '讲义' },
-  { lib: 'exercise', to: '/exercises', label: '题集' },
-  { lib: 'cramming', to: '/cramming', label: '速览' }
+  { lib: 'cramming', to: '/cramming', label: '速览', icon: 'bolt' },
+  { lib: 'knowledge', to: '/knowledge', label: '讲义', icon: 'book' },
+  { lib: 'exercise', to: '/exercises', label: '题集', icon: 'pen' }
 ]
 
 const library = computed(() => route.meta.library || 'knowledge')
@@ -205,11 +200,11 @@ const shelfLink = computed(() => ({ path: route.path }))
       </div>
 
       <div class="toc-mobile">
-        <button class="toc-toggle" @click="tocOpen = !tocOpen">
+        <button class="toc-toggle" :aria-expanded="tocOpen" aria-controls="toc-mobile-body" @click="tocOpen = !tocOpen">
           <span>目录 · {{ section.num }} {{ section.title }}</span>
           <span class="toc-toggle-icon">{{ tocOpen ? '−' : '+' }}</span>
         </button>
-        <div v-if="tocOpen" class="toc-mobile-body">
+        <div v-if="tocOpen" id="toc-mobile-body" class="toc-mobile-body">
           <div v-for="ch in flat.chapters" :key="ch.num" class="toc-mobile-ch">
             <div class="toc-mobile-ch-title">{{ ch.num }} {{ ch.title }}</div>
             <RouterLink
@@ -257,17 +252,40 @@ const shelfLink = computed(() => ({ path: route.path }))
 
   <!-- ============ 书架 ============ -->
   <div v-else class="shelf page-frame">
-    <header class="shelf-head">
-      <div>
-        <h1 class="shelf-title serif">{{ libTitle }}</h1>
-        <p class="shelf-sub">{{ LIB_SUB[library] }}</p>
+    <h1 class="sr-only">{{ libTitle }}</h1>
+
+    <div class="shelf-bar">
+      <div class="lib-tabs">
+        <RouterLink
+          v-for="t in TABS"
+          :key="t.lib"
+          :to="t.to"
+          class="lib-tab"
+          :class="{ active: t.lib === library }"
+        >
+          <svg v-if="t.icon === 'bolt'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></svg>
+          <svg v-else-if="t.icon === 'book'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h4.2c1.5 0 2.8 1.3 2.8 2.8V20c0-1.1-.9-2-2-2H5a1.5 1.5 0 0 1-1.5-1.5v-11Z" /><path d="M20.5 5.5A1.5 1.5 0 0 0 19 4h-4.2c-1.5 0-2.8 1.3-2.8 2.8V20c0-1.1.9-2 2-2H19a1.5 1.5 0 0 0 1.5-1.5v-11Z" /></svg>
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5l4 4" /></svg>
+          <span>{{ t.label }}</span>
+        </RouterLink>
       </div>
-    </header>
+      <div class="shelf-tools">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" stroke-linecap="round" />
+          </svg>
+          <input v-model="keyword" type="search" placeholder="搜索课程" aria-label="搜索课程" />
+        </div>
+        <button class="view-btn" :title="viewMode === 'grid' ? '切换为列表' : '切换为网格'" :aria-label="viewMode === 'grid' ? '切换为列表' : '切换为网格'" @click="viewMode = viewMode === 'grid' ? 'list' : 'grid'">
+          {{ viewMode === 'grid' ? '☰' : '▦' }}
+        </button>
+      </div>
+    </div>
 
     <section v-if="recent.length && !keyword" class="recent">
       <div class="recent-head">
-        <h2 class="recent-title serif">最近学习</h2>
-        <span class="recent-hint">接着上次的进度</span>
+        <h2 class="recent-title">最近学习</h2>
       </div>
       <div class="recent-grid">
         <RouterLink
@@ -283,39 +301,14 @@ const shelfLink = computed(() => ({ path: route.path }))
       </div>
     </section>
 
-    <div class="shelf-bar">
-      <div class="lib-tabs">
-        <RouterLink
-          v-for="t in TABS"
-          :key="t.lib"
-          :to="t.to"
-          class="lib-tab"
-          :class="{ active: t.lib === library }"
-        >{{ t.label }}</RouterLink>
-      </div>
-      <div class="shelf-tools">
-        <div class="search">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="M16 16l4.5 4.5" stroke-linecap="round" />
-          </svg>
-          <input v-model="keyword" type="search" placeholder="搜索课程、章节…" aria-label="搜索课程" />
-        </div>
-        <button class="view-btn" :title="viewMode === 'grid' ? '切换为列表' : '切换为网格'" @click="viewMode = viewMode === 'grid' ? 'list' : 'grid'">
-          {{ viewMode === 'grid' ? '☰' : '▦' }}
-        </button>
-      </div>
-    </div>
-
     <div v-if="!visibleGroups.length" class="shelf-empty">
       没有找到「{{ keyword }}」相关的课程，换个关键词试试。
     </div>
 
     <section v-for="g in visibleGroups" :key="g.name" class="group">
       <div class="group-head">
-        <h2 class="group-name serif">{{ g.name }}</h2>
+        <h2 class="group-name">{{ g.name }}</h2>
         <span class="group-count">{{ g.courses.length }} 门</span>
-        <span class="group-line"></span>
       </div>
 
       <div class="book-grid" :class="viewMode">
@@ -330,9 +323,7 @@ const shelfLink = computed(() => ({ path: route.path }))
               <span>{{ courseSections(c).length }} 节</span>
               <span class="dot">·</span>
               <span>已读 {{ readCount(c) }} / {{ courseSections(c).length }}</span>
-            </div>
-            <div class="book-progress">
-              <span :style="{ width: Math.round((readCount(c) / Math.max(1, courseSections(c).length)) * 100) + '%' }"></span>
+              <span class="book-progress"><span :style="{ width: Math.round((readCount(c) / Math.max(1, courseSections(c).length)) * 100) + '%' }"></span></span>
             </div>
           </div>
         </RouterLink>
@@ -344,107 +335,35 @@ const shelfLink = computed(() => ({ path: route.path }))
 <style scoped>
 /* ============ 书架 ============ */
 .shelf {
-  padding-top: 34px;
+  padding-top: 30px;
 }
-.shelf-head {
+.shelf-bar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 26px;
-}
-.shelf-title {
-  margin: 0 0 6px;
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.25;
-}
-.shelf-sub {
-  margin: 0;
-  font-size: 14.5px;
-  color: #5a6373;
-}
-
-.recent {
-  padding: 20px 22px 22px;
-  margin-bottom: 24px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-.recent-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.recent-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--navy);
-}
-.recent-hint {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.recent-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-.recent-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  background: #f8f9fb;
-  border: 1px solid var(--line-soft);
-  border-radius: 3px;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-.recent-card:hover {
-  background: #fff;
-  border-color: #c9d0dc;
-}
-.recent-course {
-  font-size: 11.5px;
-  color: var(--accent);
-  letter-spacing: 0.03em;
-}
-.recent-sec {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.45;
-}
-.recent-time {
-  margin-top: 4px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.shelf-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .lib-tabs {
   display: flex;
-  gap: 4px;
+  gap: 26px;
 }
 .lib-tab {
-  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 13px;
+  margin-bottom: -1px;
   font-size: 14.5px;
-  color: #5a6373;
+  color: #687386;
   border-bottom: 2px solid transparent;
-  margin-bottom: -13px;
-  padding-bottom: 12px;
+  transition: color 0.2s ease;
+}
+.lib-tab svg {
+  width: 16px;
+  height: 16px;
 }
 .lib-tab:hover {
   color: var(--ink);
@@ -458,16 +377,22 @@ const shelfLink = computed(() => ({ path: route.path }))
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-bottom: 8px;
 }
 .search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 7px;
+  padding: 7px 12px;
   border: 1px solid var(--line);
-  border-radius: 3px;
-  background: #fff;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
   color: var(--muted);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.search:focus-within {
+  border-color: #aab5c8;
+  background: #fff;
 }
 .search input {
   border: 0;
@@ -475,100 +400,152 @@ const shelfLink = computed(() => ({ path: route.path }))
   background: transparent;
   font-size: 13.5px;
   color: var(--text);
-  width: 170px;
+  width: 190px;
   padding: 0;
 }
 .view-btn {
-  width: 32px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--line);
-  border-radius: 3px;
-  background: #fff;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
   color: var(--ink-2);
   font-size: 14px;
   cursor: pointer;
   line-height: 1;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 .view-btn:hover {
-  border-color: #c3c9d4;
+  border-color: #b9c2d1;
+  background: #fff;
+}
+
+.recent {
+  margin: 22px 0 2px;
+}
+.recent-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.recent-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #4f5b6e;
+}
+.recent-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.recent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.recent-card:hover {
+  background: #fff;
+  border-color: #b9c2d1;
+  transform: translateY(-2px);
+}
+.recent-course {
+  font-size: 11.5px;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+.recent-sec {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.recent-time {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .group {
-  margin-top: 24px;
+  margin-top: 32px;
 }
 .group-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 16px;
 }
 .group-name {
   margin: 0;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
+  letter-spacing: 0.01em;
 }
 .group-count {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
-}
-.group-line {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  align-self: center;
 }
 
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 28px;
 }
 .book-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px 12px 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transition: transform 0.24s ease;
 }
 .book-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 34px -20px rgba(22, 35, 63, 0.42);
 }
 .book-cover {
-  transition: transform 0.2s ease;
+  transition: transform 0.24s ease;
 }
 .book-card:hover .book-cover {
-  transform: scale(1.015);
+  transform: scale(1.012);
 }
 .book-info {
-  padding: 0 4px;
+  padding: 0 3px;
 }
 .book-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.35;
 }
 .book-sub {
-  margin-top: 2px;
+  margin-top: 3px;
   font-size: 12.5px;
+  line-height: 1.55;
   color: #5a6373;
 }
 .book-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 7px;
   font-size: 12px;
   color: var(--muted);
 }
 .book-progress {
-  margin-top: 8px;
-  height: 3px;
+  flex: 1;
+  min-width: 20px;
+  height: 2px;
+  margin-left: 4px;
   background: var(--line-soft);
   border-radius: 2px;
   overflow: hidden;
@@ -588,18 +565,39 @@ const shelfLink = computed(() => ({ path: route.path }))
   flex-direction: row;
   align-items: center;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.book-grid.list .book-card:hover {
+  transform: none;
+  background: #fff;
+  border-color: #b9c2d1;
 }
 .book-grid.list .book-cover {
-  width: 56px;
+  width: 52px;
   flex-shrink: 0;
+}
+.book-grid.list .book-cover :deep(.book) {
+  padding: 5px 4px 4px 9px;
+}
+.book-grid.list .book-cover :deep(.book-spine) {
+  width: 5px;
+}
+.book-grid.list .book-cover :deep(.book-top),
+.book-grid.list .book-cover :deep(.book-en) {
+  display: none;
 }
 .book-grid.list .book-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
+  padding: 0;
 }
 .book-grid.list .book-title {
   min-width: 150px;
@@ -607,13 +605,11 @@ const shelfLink = computed(() => ({ path: route.path }))
 .book-grid.list .book-sub {
   flex: 1;
   min-width: 140px;
+  margin-top: 0;
 }
 .book-grid.list .book-meta {
   margin-top: 0;
-}
-.book-grid.list .book-progress {
-  width: 90px;
-  margin-top: 0;
+  min-width: 190px;
 }
 
 .shelf-empty {
@@ -622,7 +618,6 @@ const shelfLink = computed(() => ({ path: route.path }))
   color: var(--muted);
   font-size: 14.5px;
 }
-
 /* ============ 阅读页 ============ */
 .reader {
   display: grid;
@@ -898,33 +893,55 @@ const shelfLink = computed(() => ({ path: route.path }))
 }
 @media (max-width: 760px) {
   .shelf {
-    padding-top: 20px;
-  }
-  .shelf-title {
-    font-size: 27px;
+    padding-top: 16px;
   }
   .recent-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .recent {
-    padding: 14px 14px 16px;
+    margin-top: 16px;
+  }
+  .recent-card {
+    padding: 9px 11px;
   }
   .shelf-bar {
-    gap: 10px;
+    gap: 8px;
+  }
+  .lib-tabs {
+    gap: 18px;
   }
   .lib-tab {
-    padding: 6px 12px;
+    padding: 2px 0 11px;
+    font-size: 14px;
+  }
+  .shelf-tools {
+    padding-bottom: 6px;
+  }
+  .search {
+    padding: 6px 9px;
   }
   .search input {
-    width: 120px;
+    width: 104px;
+  }
+  .view-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .group {
+    margin-top: 26px;
+  }
+  .group-head {
+    margin-bottom: 12px;
   }
   .book-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
   }
   .book-card {
-    padding: 10px 10px 12px;
     gap: 8px;
+  }
+  .book-info {
+    padding: 0 2px;
   }
   .book-title {
     font-size: 15.5px;
@@ -932,14 +949,20 @@ const shelfLink = computed(() => ({ path: route.path }))
   .book-sub {
     display: none;
   }
+  .book-progress {
+    display: none;
+  }
   .book-grid.list .book-cover {
-    width: 40px;
+    width: 38px;
   }
-  .book-grid.list .book-sub {
-    display: none;
+  .book-grid.list .book-card {
+    padding: 8px 10px;
   }
-  .book-grid.list .book-progress {
-    display: none;
+  .book-grid.list .book-title {
+    min-width: 0;
+  }
+  .book-grid.list .book-meta {
+    min-width: 0;
   }
   .paper {
     padding: 22px 18px 26px;

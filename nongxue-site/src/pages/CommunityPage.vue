@@ -104,102 +104,85 @@ function like(id) {
 
 <template>
   <div class="community page-frame">
-    <header class="cm-head">
-      <div class="eyebrow">学习社区</div>
-      <h1 class="cm-title serif">把卡住的地方摆出来，一起对一对</h1>
-      <p class="cm-sub">演示版社区：帖子与点赞只保存在这台设备的浏览器里，用于展示版式与互动流程。</p>
-    </header>
+    <div class="cm-wrap">
+      <header class="cm-head">
+        <div class="eyebrow">学习社区</div>
+        <h1 class="cm-title serif">把卡住的地方摆出来，一起对一对</h1>
+        <p class="cm-sub">演示版社区：帖子与点赞只保存在这台设备的浏览器里，不上传。</p>
+      </header>
 
-    <div class="cm-grid">
-      <section class="feed">
-        <div class="composer">
-          <div class="composer-avatar serif">耕</div>
-          <div class="composer-main">
-            <textarea
-              v-model="draft"
-              rows="3"
-              maxlength="300"
-              placeholder="说说你在复习哪一节、卡在哪一步…"
-            ></textarea>
-            <div class="composer-foot">
-              <span class="composer-count">{{ draft.length }} / 300</span>
-              <span v-if="notice" class="composer-notice">{{ notice }}</span>
-              <button class="btn-dark" :disabled="!draft.trim()" @click="submit">发布</button>
-            </div>
+      <div class="composer">
+        <div class="composer-avatar serif">耕</div>
+        <div class="composer-main">
+          <textarea
+            v-model="draft"
+            rows="3"
+            maxlength="300"
+            placeholder="说说你在复习哪一节、卡在哪一步…"
+            aria-label="发帖内容"
+          ></textarea>
+          <div class="composer-foot">
+            <span class="composer-count">{{ draft.length }} / 300</span>
+            <span v-if="notice" class="composer-notice">{{ notice }}</span>
+            <button class="btn-dark" :disabled="!draft.trim()" @click="submit">发布</button>
           </div>
         </div>
+      </div>
 
-        <article v-for="p in posts" :key="p.id" class="post">
-          <div class="post-avatar serif">{{ p.letter }}</div>
-          <div class="post-main">
-            <div class="post-meta">
-              <span class="post-author">{{ p.author }}</span>
-              <span class="post-tag">{{ p.tag }}</span>
-              <span class="post-time">{{ p.time }}</span>
-            </div>
-            <p class="post-text">{{ p.text }}</p>
-            <RouterLink v-if="p.link" :to="p.link.to" class="post-link">相关讲义：{{ p.link.label }} →</RouterLink>
-            <div class="post-actions">
-              <button class="like-btn" :class="{ on: p.liked }" @click="like(p.id)">
-                {{ p.liked ? '♥' : '♡' }} {{ p.likes }}
-              </button>
-            </div>
+      <article v-for="p in posts" :key="p.id" class="post">
+        <div class="post-avatar serif">{{ p.letter }}</div>
+        <div class="post-main">
+          <div class="post-meta">
+            <span class="post-author">{{ p.author }}</span>
+            <span class="post-tag">{{ p.tag }}</span>
+            <span class="post-time">{{ p.time }}</span>
           </div>
-        </article>
-      </section>
-
-      <aside class="cm-side">
-        <div class="side-card">
-          <h3 class="side-title serif">社区公约</h3>
-          <ul class="side-list">
-            <li>提问带上课程和小节号，别人更好接。</li>
-            <li>分享笔记注明来源章节，方便回查。</li>
-            <li>不发布广告和无关内容。</li>
-          </ul>
+          <p class="post-text">{{ p.text }}</p>
+          <RouterLink v-if="p.link" :to="p.link.to" class="post-link">相关讲义：{{ p.link.label }} →</RouterLink>
+          <div class="post-actions">
+            <button class="like-btn" :class="{ on: p.liked }" @click="like(p.id)" :aria-label="p.liked ? '取消点赞' : '点赞'">
+              {{ p.liked ? '♥' : '♡' }} {{ p.likes }}
+            </button>
+          </div>
         </div>
-        <div class="side-card">
-          <h3 class="side-title serif">去哪提问更高效</h3>
-          <p class="side-desc">复习卡壳先用 AI 伴学定位到小节，读完还卡再发帖。</p>
-          <RouterLink to="/ai" class="side-go">去 AI 伴学 →</RouterLink>
-        </div>
-      </aside>
+      </article>
     </div>
   </div>
 </template>
 
 <style scoped>
 .community {
-  padding-top: 36px;
+  padding-top: 34px;
+}
+.cm-wrap {
+  max-width: 760px;
+  margin: 0 auto;
 }
 .cm-head {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+  text-align: center;
 }
 .cm-title {
   margin: 8px 0 10px;
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
 }
 .cm-sub {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: #5a6373;
-}
-.cm-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 24px;
-  align-items: start;
 }
 .composer {
   display: flex;
   gap: 12px;
-  padding: 18px;
+  padding: 16px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
   margin-bottom: 16px;
+  box-shadow: 0 20px 50px -40px rgba(15, 26, 48, 0.35);
 }
 .composer-avatar,
 .post-avatar {
@@ -222,7 +205,7 @@ function like(id) {
 .composer textarea {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 6px;
   padding: 10px 12px;
   font-family: inherit;
   font-size: 14.5px;
@@ -258,14 +241,13 @@ function like(id) {
   opacity: 0.4;
   cursor: not-allowed;
 }
-
 .post {
   display: flex;
   gap: 12px;
   padding: 18px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
   margin-bottom: 12px;
 }
 .post-main {
@@ -310,7 +292,7 @@ function like(id) {
   color: var(--navy);
   background: #f5f7fa;
   border: 1px solid var(--line-soft);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 4px 10px;
   margin-bottom: 8px;
 }
@@ -336,59 +318,15 @@ function like(id) {
   border-color: var(--accent);
   background: #fdf6ee;
 }
-.cm-side {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.side-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 18px;
-}
-.side-title {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.side-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13.5px;
-  line-height: 1.85;
-  color: #4a5364;
-}
-.side-desc {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  line-height: 1.75;
-  color: #5a6373;
-}
-.side-go {
-  font-size: 13px;
-  color: var(--accent);
-  font-weight: 600;
-}
-@media (max-width: 960px) {
-  .cm-grid {
-    grid-template-columns: 1fr;
-  }
-  .cm-side {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
 @media (max-width: 760px) {
   .community {
     padding-top: 22px;
   }
   .cm-title {
-    font-size: 26px;
+    font-size: 24px;
   }
-  .cm-side {
-    grid-template-columns: 1fr;
+  .post {
+    padding: 14px;
   }
 }
 </style>

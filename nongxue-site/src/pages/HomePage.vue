@@ -1,718 +1,564 @@
 <script setup>
 import { computed } from 'vue'
-import { COURSES, GROUPS } from '../data/catalog'
-import BookCover from '../components/BookCover.vue'
+import HeroArt from '../components/HeroArt.vue'
+import { COURSES, flattenCourse } from '../data/catalog'
 
-const knowledge = computed(() => COURSES.knowledge)
-const stats = computed(() => {
-  const ks = COURSES.knowledge.reduce((n, c) => n + c.chapters.reduce((m, ch) => m + ch.sections.length, 0), 0)
-  const es = COURSES.exercise.reduce((n, c) => n + c.exercises.reduce((m, ex) => m + ex.groups.reduce((k, g) => k + g.sections.length, 0), 0), 0)
-  const cs = COURSES.cramming.reduce((n, c) => n + c.cramming.reduce((m, ch) => m + ch.sections.length, 0), 0)
-  return { courses: COURSES.knowledge.length, sections: ks, exercises: es, cramming: cs }
-})
+const stats = computed(() => ({
+  courses: COURSES.knowledge.length,
+  sections: COURSES.knowledge.reduce((n, c) => n + flattenCourse('knowledge', c).items.length, 0)
+}))
 
-const stacks = [
-  COURSES.knowledge.find((c) => c.slug === 'plant-physiology'),
-  COURSES.knowledge.find((c) => c.slug === 'genetics'),
-  COURSES.knowledge.find((c) => c.slug === 'soil-fertilizer')
+const topPlates = [
+  { motif: 'fish', bg: 'linear-gradient(135deg, #eef4fa 0%, #f9fbfd 100%)' },
+  { motif: 'leaf', bg: 'linear-gradient(135deg, #f1f7ef 0%, #fbfcf8 100%)' },
+  { motif: 'lightCurve', bg: 'linear-gradient(135deg, #fbf7f0 0%, #fffdf9 100%)' }
+]
+const bottomPlates = [
+  { motif: 'punnett', bg: 'linear-gradient(135deg, #f2f4fb 0%, #fcfdff 100%)' },
+  { motif: 'triangle', bg: 'linear-gradient(135deg, #faf4ea 0%, #fffdf8 100%)' },
+  { motif: 'rice', bg: 'linear-gradient(135deg, #f0f7f0 0%, #fbfdf9 100%)' }
 ]
 
-const libraries = [
+const features = [
   {
+    kicker: 'KNOWLEDGE',
+    chip: '交互讲义',
+    title: '一页讲义，模型可转',
+    desc: '农科模型馆把鱼类、畜禽、作物、细胞与分子做成写实 3D 模型，直接嵌进讲义：点序号看结构，拖动看形态，切视角看清剖切面。',
     to: '/knowledge',
-    no: '01',
-    name: '讲义 · 知识库',
-    desc: '按课程—章—节编排的复习讲义，定义、定理与例题混排。',
-    meta: computed(() => `${stats.value.courses} 门课 · ${stats.value.sections} 节`)
+    cta: '进入知识库',
+    img: './home/reader-model.webp',
+    alt: '耕读农学交互讲义中的鱼类 3D 模型',
+    float: '3D 模型 · 可旋转标注',
+    tone: 'light',
+    reverse: false,
+    points: [
+      { icon: ['M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z', 'M4 7.5 12 12l8-4.5M12 12v9'], label: '3D 写实模型' },
+      { icon: ['M12 3 3 8l9 5 9-5-9-5Z', 'M3 13l9 5 9-5M3 17l9 5 9-5'], label: '定义定理成体系' },
+      { icon: ['M4 20h4L19 9l-4-4L4 16v4Z', 'M13.5 6.5l4 4'], label: '例题带完整推导' }
+    ]
   },
   {
-    to: '/exercises',
-    no: '02',
-    name: '题集 · 习题库',
-    desc: '一类题型一页：先给前置知识链接，再给方法与配套练习。',
-    meta: computed(() => `${COURSES.exercise.length} 门课 · ${stats.value.exercises} 节`)
-  },
-  {
+    kicker: 'CRAMMING',
+    chip: '考前速览',
+    title: '一章一页，只看重点',
+    desc: '把一章压成一页：先给判读三步，再列通法与易错点。考前十分钟翻一遍，进考场不慌。',
     to: '/cramming',
-    no: '03',
-    name: '速览 · 考前速查',
-    desc: '把一章压成一页：三步判读、通法、易错点，考前十分钟翻一遍。',
-    meta: computed(() => `${COURSES.cramming.length} 门课 · ${stats.value.cramming} 节`)
+    cta: '进入考前速览',
+    img: './home/cramming.webp',
+    alt: '耕读农学考前速览页面',
+    float: '考前十分钟',
+    tone: 'light',
+    reverse: true,
+    points: [
+      { icon: ['M13 2 4 14h7l-1 8 9-12h-7l1-8Z'], label: '三步判读' },
+      { icon: ['M4 12l5 5L20 6'], label: '通法 + 易错点' },
+      { icon: ['M6 3h9l4 4v14H6V3Z', 'M15 3v4h4M9 12h7M9 16h7'], label: '一页一章' }
+    ]
+  },
+  {
+    kicker: 'EXERCISES',
+    chip: '题型专题',
+    title: '按题型练，先补前置',
+    desc: '一类题型一页：先链到前置知识，再给通法和配套练习。哪一步卡住，就点回哪一节。',
+    to: '/exercises',
+    cta: '进入习题库',
+    img: './home/exercise.webp',
+    alt: '耕读农学题集题型专题页面',
+    float: '例练成对',
+    tone: 'light',
+    reverse: false,
+    points: [
+      { icon: ['M12 3 3 8l9 5 9-5-9-5Z', 'M3 13l9 5 9-5'], label: '分层专题' },
+      { icon: ['M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1', 'M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'], label: '前置知识直达' },
+      { icon: ['M4 20h4L19 9l-4-4L4 16v4Z', 'M13.5 6.5l4 4'], label: '配套练习' }
+    ]
+  },
+  {
+    kicker: 'AI TUTOR',
+    chip: 'AI 伴学',
+    title: '带着问题来，落到小节去',
+    desc: `本地全文检索 ${stats.value.sections} 节讲义：回答只摘原文，每一条都能一键跳回出处；不联网，也不编造。`,
+    to: '/ai',
+    cta: '体验 AI 伴学',
+    img: './home/ai.webp',
+    alt: '耕读农学 AI 伴学对话与出处',
+    float: '原文摘录 · 出处直达',
+    tone: 'dark',
+    reverse: true,
+    points: [
+      { icon: ['M4 5h16v11H9l-5 4V5Z', 'M8 9h8M8 12h5'], label: '原文摘录' },
+      { icon: ['M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1', 'M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'], label: '出处直达' },
+      { icon: ['M13 2 4 14h7l-1 8 9-12h-7l1-8Z'], label: '离线可用' }
+    ]
+  },
+  {
+    kicker: 'EXAM BUILDER',
+    chip: '智能组卷',
+    title: '选好范围，一键成卷',
+    desc: '从讲义例题里按范围随机抽题，题量自定，答案随时展开。做完当场对答案，每次生成都不一样。',
+    to: '/exam',
+    cta: '打开智能组卷',
+    img: './home/exam.webp',
+    alt: '耕读农学智能组卷生成的试卷与答案',
+    float: '一键成卷',
+    tone: 'dark',
+    reverse: false,
+    points: [
+      { icon: ['M4 7h10M18 7h2M4 17h2M10 17h10', 'M14 4v6M8 14v6'], label: '范围 / 题量自定' },
+      { icon: ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'], label: '答案随时展开' },
+      { icon: ['M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4'], label: '每次都不一样' }
+    ]
   }
 ]
 
-const demos = [
-  { to: '/knowledge?course=model-atlas&section=fish-1-1', tag: '农科模型馆 1.1', name: '鱼类外部形态 3D 模型', desc: '旋转、切视角、点标注：鲤、加州鲈、斑点叉尾鮰、虹鳟四种鱼的外部形态。' },
-  { to: '/knowledge?course=model-atlas&section=fish-1-2', tag: '农科模型馆 1.2', name: '常见养殖鱼类图鉴', desc: '10 种华中常见养殖鱼的照片图鉴，看完直接进入看图自测。' },
-  { to: '/knowledge?course=model-atlas&section=aquatic-1-3', tag: '农科模型馆 1.3', name: '水生经济动物 3D 模型', desc: '蟹、龙虾、章鱼、海龟、水母、海豚、小丑鱼 7 种水生动物，点标注认部位。' },
-  { to: '/knowledge?course=model-atlas&section=growth-2-1', tag: '农科模型馆 2.1', name: '作物生长阶段 3D 模型', desc: '大豆、玉米、小麦各四个生育时期，从种子萌发到成熟逐期对照。' },
-  { to: '/knowledge?course=model-atlas&section=cell-2-2', tag: '农科模型馆 2.2', name: '动物细胞 3D 模型', desc: '写实纵剖模型，点选细胞核、线粒体、内质网、高尔基体等 8 种结构。' },
-  { to: '/knowledge?course=model-atlas&section=cell-2-3', tag: '农科模型馆 2.3', name: '植物细胞 3D 模型', desc: '写实剖切模型，点选细胞壁、液泡、叶绿体、高尔基体等 8 种结构。' },
-  { to: '/knowledge?course=model-atlas&section=chloroplast-2-4', tag: '农科模型馆 2.4', name: '叶绿体 3D 模型', desc: '剖面看基粒、类囊体薄膜与基质，对应光反应和暗反应场所。' },
-  { to: '/knowledge?course=model-atlas&section=mitochondria-2-5', tag: '农科模型馆 2.5', name: '线粒体 3D 模型', desc: '纵剖看外膜、内膜、嵴、基质与膜间隙，对应有氧呼吸三阶段。' },
-  { to: '/knowledge?course=model-atlas&section=membrane-2-6', tag: '农科模型馆 2.6', name: '细胞膜流动镶嵌模型', desc: '磷脂双分子层、亲水头部、疏水尾部、膜蛋白与糖蛋白 5 个标注。' },
-  { to: '/knowledge?course=model-atlas&section=growth-2-7', tag: '农科模型馆 2.7', name: '作物生育时期 3D 模型（二）', desc: '水稻、棉花、甘蔗、马铃薯、番茄、向日葵、西瓜、草莓各四个生育时期，圆点自动落在各期植株顶端。' },
-  { to: '/knowledge?course=model-atlas&section=organs-2-8', tag: '农科模型馆 2.8', name: '植物器官 3D 模型', desc: '叶、郁金香、橡子、松果：看叶脉叶缘、花被片、壳斗与种鳞鳞盾。' },
-  { to: '/knowledge?course=model-atlas&section=microbes-2-9', tag: '农科模型馆 2.9', name: '微生物与分子 3D 模型', desc: '细菌、病毒、原核细胞、DNA、蛋白质、神经元、血细胞 7 个模型。' },
-  { to: '/knowledge?course=model-atlas&section=sheep-3-1', tag: '农科模型馆 3.1', name: '绵羊外貌与体尺 3D 模型', desc: '写实黑脸绵羊：10 个外貌部位 + 体高、体长、胸围测量示意线。' },
-  { to: '/knowledge?course=model-atlas&section=cow-3-2', tag: '农科模型馆 3.2', name: '奶牛外貌与体尺 3D 模型', desc: '荷斯坦奶牛：10 个外貌部位 + 体高、体长、胸围测量示意线。' },
-  { to: '/knowledge?course=model-atlas&section=pig-3-3', tag: '农科模型馆 3.3', name: '猪外貌与体尺 3D 模型', desc: '写实猪：10 个外貌部位 + 体高、体长、胸围测量示意线。' },
-  { to: '/knowledge?course=model-atlas&section=chicken-4-1', tag: '农科模型馆 4.1', name: '鸡外貌部位 3D 模型', desc: '冠、喙、肉髯、胸、翅、尾、腿、脚等 10 个外貌部位。' },
-  { to: '/knowledge?course=model-atlas&section=duck-4-2', tag: '农科模型馆 4.2', name: '鸭外貌部位 3D 模型', desc: '绿头鸭公鸭：喙、头、颈、胸、翼镜、蹼等 9 个外貌部位。' },
-  { to: '/knowledge?course=model-atlas&section=farmanimals-3-4', tag: '农科模型馆 3.4', name: '其他畜禽外貌 3D 模型', desc: '马、山羊、兔、驴、野牛、天鹅 6 种畜禽外貌，点标注认部位。' },
-  { to: '/knowledge?course=plant-physiology&section=pp-2-1', tag: '植物生理学 2.1', name: '光响应曲线', desc: '拖动光强，观察净光合速率、光补偿点与光饱和点如何变化。' },
-  { to: '/knowledge?course=genetics&section=gen-1-1', tag: '遗传学 1.1', name: '孟德尔分离比模拟', desc: '拖动样本量 N，看 3:1 如何在随机中逼近。' },
-  { to: '/knowledge?course=soil-fertilizer&section=soil-1-1', tag: '土壤肥料学 1.1', name: '土壤质地三角图', desc: '拖动砂粒、黏粒含量，自动落点并读出质地类型。' }
-]
-const demoCount = demos.length
-
-function groupCourses(g) {
-  return COURSES.knowledge.filter((c) => c.group === g)
-}
-
-function sectionCount(course) {
-  return course.chapters.reduce((n, ch) => n + ch.sections.length, 0)
-}
-function firstSection(course) {
-  return course.chapters[0].sections[0].slug
+function scrollToFeatures() {
+  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 </script>
 
 <template>
   <div class="home">
-    <!-- Hero -->
+    <!-- 首屏：六幅线稿 + 一句宣言，单焦点 -->
     <section class="hero">
-      <div class="page-frame hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">华中农业大学 · 农学类课程复习</div>
-          <h1 class="hero-title serif">把农学专业课，<br />读成一张<span class="hl">可交互</span>的地图</h1>
-          <p class="hero-sub">
-            耕读农学把植物学、植物生理学、遗传学、土壤肥料学等农学核心课程的讲义、习题与考前速览放在同一处。
-            公式可读、图可拖动、例题带完整推导。
-          </p>
-          <div class="hero-actions">
-            <RouterLink to="/knowledge" class="btn-dark hero-btn">进入知识库</RouterLink>
-            <RouterLink to="/ai" class="btn-ghost hero-btn">AI 伴学 →</RouterLink>
+      <div class="page-frame hero-inner">
+        <div class="hero-plates">
+          <div v-for="(p, i) in topPlates" :key="'t' + i" class="plate" :style="{ background: p.bg }">
+            <HeroArt :motif="p.motif" />
           </div>
-          <p class="hero-meta">{{ stats.courses }} 门课程 · {{ stats.sections }} 节讲义 · {{ demoCount }} 个交互演示 · 离线可用</p>
         </div>
 
-        <div class="hero-books" aria-hidden="true">
-          <div class="stack-book stack-l">
-            <BookCover :course="stacks[2]" />
-          </div>
-          <div class="stack-book stack-r">
-            <BookCover :course="stacks[1]" />
-          </div>
-          <div class="stack-book stack-c">
-            <BookCover :course="stacks[0]" />
+        <div class="hero-center">
+          <h1 class="hero-tagline serif">耕读<span class="hero-accent">农学</span> is all you need</h1>
+          <a class="hero-scroll" href="#features" @click.prevent="scrollToFeatures">
+            <span>探索产品功能</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
+          </a>
+        </div>
+
+        <div class="hero-plates">
+          <div v-for="(p, i) in bottomPlates" :key="'b' + i" class="plate" :style="{ background: p.bg }">
+            <HeroArt :motif="p.motif" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Stats -->
-    <section class="stat-band">
-      <div class="page-frame stat-grid">
-        <div class="stat">
-          <div class="stat-num serif">{{ stats.courses }}</div>
-          <div class="stat-label">门农学核心课程</div>
-        </div>
-        <div class="stat">
-          <div class="stat-num serif">{{ stats.sections }}</div>
-          <div class="stat-label">节系统讲义</div>
-        </div>
-        <div class="stat">
-          <div class="stat-num serif">{{ stats.exercises }}</div>
-          <div class="stat-label">节题型专题</div>
-        </div>
-        <div class="stat">
-          <div class="stat-num serif">{{ demoCount }}</div>
-          <div class="stat-label">个交互演示</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 三套库 -->
-    <section class="band">
-      <div class="page-frame">
-        <div class="band-head">
-          <div class="eyebrow">学习路径</div>
-          <h2 class="band-title serif">一个入口，三套学习库</h2>
-        </div>
-        <div class="lib-grid">
-          <RouterLink v-for="l in libraries" :key="l.no" :to="l.to" class="lib-card">
-            <div class="lib-no serif">{{ l.no }}</div>
-            <h3 class="lib-name serif">{{ l.name }}</h3>
-            <p class="lib-desc">{{ l.desc }}</p>
-            <div class="lib-foot">
-              <span class="lib-meta">{{ l.meta.value }}</span>
-              <span class="lib-arrow">→</span>
+    <!-- 产品功能：一段一个焦点，图文交替 -->
+    <div id="features" class="features">
+      <section
+        v-for="f in features"
+        :key="f.kicker"
+        class="feature"
+        :class="[f.tone, { reverse: f.reverse }]"
+      >
+        <div class="feature-inner">
+          <div class="feature-copy">
+            <div class="kicker-row">
+              <span class="kicker">{{ f.kicker }}</span>
+              <span class="chip">{{ f.chip }}</span>
             </div>
-          </RouterLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- 课程总览 -->
-    <section class="band band-tint">
-      <div class="page-frame">
-        <div class="band-head">
-          <div class="eyebrow">课程总览</div>
-          <h2 class="band-title serif">九本书，一条华农农学的复习主线</h2>
-        </div>
-        <div v-for="g in GROUPS" :key="g" class="group-block">
-          <div class="group-head">
-            <h3 class="group-name serif">{{ g }}</h3>
-            <span class="group-count">{{ groupCourses(g).length }} 门</span>
-            <span class="group-line"></span>
-          </div>
-          <div class="course-grid">
-            <RouterLink
-              v-for="c in groupCourses(g)"
-              :key="c.slug"
-              :to="{ path: '/knowledge', query: { course: c.slug, section: firstSection(c) } }"
-              class="course-card"
-            >
-              <div class="course-cover">
-                <BookCover :course="c" />
-              </div>
-              <div class="course-info">
-                <div class="course-title serif">{{ c.title }}</div>
-                <p class="course-desc">{{ c.description }}</p>
-                <div class="course-meta">{{ sectionCount(c) }} 节 · {{ c.audience }}</div>
-              </div>
+            <h2 class="feature-title">{{ f.title }}</h2>
+            <p class="feature-desc">{{ f.desc }}</p>
+            <RouterLink :to="f.to" class="feature-cta">
+              {{ f.cta }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </RouterLink>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 交互演示 -->
-    <section class="band">
-      <div class="page-frame">
-        <div class="band-head">
-          <div class="eyebrow">交互演示</div>
-          <h2 class="band-title serif">动手拖一拖，比背十遍定义快</h2>
+          <div class="feature-visual">
+            <div class="shot-frame">
+              <img :src="f.img" :alt="f.alt" loading="lazy" decoding="async" width="1200" height="825" />
+            </div>
+            <span class="float-tag"><i></i>{{ f.float }}</span>
+          </div>
         </div>
-        <div class="demo-grid">
-          <RouterLink v-for="d in demos" :key="d.name" :to="d.to" class="demo-card">
-            <span class="demo-tag">{{ d.tag }}</span>
-            <h3 class="demo-name serif">{{ d.name }}</h3>
-            <p class="demo-desc">{{ d.desc }}</p>
-            <span class="demo-go">打开演示 →</span>
-          </RouterLink>
-        </div>
-      </div>
-    </section>
 
-    <!-- CTA -->
-    <section class="cta">
-      <div class="page-frame cta-inner">
-        <div>
-          <h2 class="cta-title serif">从一本书开始，今天耕一块地</h2>
-          <p class="cta-sub">挑一门课读一节，或者直接组一套题检验复习进度。</p>
+        <div class="feature-points">
+          <div v-for="p in f.points" :key="p.label" class="point">
+            <span class="point-icon">
+              <svg v-for="(d, di) in p.icon" :key="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="d" /></svg>
+            </span>
+            <span class="point-label">{{ p.label }}</span>
+          </div>
         </div>
-        <div class="cta-actions">
-          <RouterLink to="/knowledge" class="btn-light">进入知识库</RouterLink>
-          <RouterLink to="/exam" class="btn-outline-light">智能组卷</RouterLink>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .home {
-  padding-top: 8px;
-}
-
-/* Hero */
-.hero {
-  padding: 64px 0 56px;
-}
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 48px;
-  align-items: center;
-}
-.hero-title {
-  margin: 14px 0 20px;
-  font-size: 50px;
-  line-height: 1.22;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  font-weight: 700;
-}
-.hero-title .hl {
-  color: var(--accent);
-  position: relative;
-  white-space: nowrap;
-}
-.hero-title .hl::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 8px;
-  background: rgba(200, 117, 31, 0.16);
-  z-index: -1;
-}
-.hero-sub {
-  margin: 0 0 26px;
-  font-size: 17px;
-  line-height: 1.9;
-  color: var(--ink-2);
-  max-width: 540px;
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.hero-btn {
-  padding: 10px 22px;
-  font-size: 15px;
-}
-.hero-meta {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: 0.01em;
-}
-
-.hero-books {
-  position: relative;
-  height: 440px;
-}
-.stack-book {
-  position: absolute;
-  width: 232px;
-  transition: transform 0.35s ease;
-}
-.stack-c {
-  left: 50%;
-  top: 30px;
-  margin-left: -116px;
-  z-index: 3;
-  transform: rotate(-3deg);
-}
-.stack-l {
-  left: 0;
-  top: 78px;
-  z-index: 1;
-  transform: rotate(-11deg) scale(0.86);
-  opacity: 0.94;
-}
-.stack-r {
-  right: 0;
-  top: 78px;
-  z-index: 2;
-  transform: rotate(9deg) scale(0.86);
-  opacity: 0.94;
-}
-.hero-books:hover .stack-c {
-  transform: rotate(-1deg) translateY(-6px);
-}
-.hero-books:hover .stack-l {
-  transform: rotate(-14deg) scale(0.86) translateX(-8px);
-}
-.hero-books:hover .stack-r {
-  transform: rotate(12deg) scale(0.86) translateX(8px);
-}
-
-/* Stats */
-.stat-band {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.55);
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-.stat {
-  padding: 26px 8px;
-  text-align: center;
-  border-left: 1px solid var(--line-soft);
-}
-.stat:first-child {
-  border-left: 0;
-}
-.stat-num {
-  font-size: 38px;
-  font-weight: 700;
-  color: var(--navy);
-  line-height: 1.15;
-}
-.stat-label {
-  margin-top: 4px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-/* Bands */
-.band {
-  padding: 68px 0 0;
-}
-.band-tint {
-  margin-top: 68px;
-  padding: 60px 0 68px;
-  background: #f5f6f8;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.band-tint + .band {
-  padding-top: 68px;
-}
-.band-head {
-  margin-bottom: 30px;
-}
-.band-title {
-  margin: 8px 0 0;
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.3;
-}
-
-/* 三套库 */
-.lib-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.lib-card {
-  display: flex;
-  flex-direction: column;
-  padding: 28px 26px 22px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.lib-card:hover {
-  transform: translateY(-3px);
-  border-color: #c9d0dc;
-  box-shadow: 0 14px 30px -18px rgba(22, 35, 63, 0.35);
-}
-.lib-no {
-  font-size: 15px;
-  color: var(--accent);
-  letter-spacing: 0.08em;
-  font-weight: 700;
-}
-.lib-name {
-  margin: 10px 0 10px;
-  font-size: 23px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.lib-desc {
-  margin: 0 0 22px;
-  font-size: 14.5px;
-  line-height: 1.8;
-  color: #4a5364;
-  min-height: 52px;
-}
-.lib-foot {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-}
-.lib-meta {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.lib-arrow {
-  color: var(--ink);
-  font-size: 17px;
-  transition: transform 0.2s ease;
-}
-.lib-card:hover .lib-arrow {
-  transform: translateX(4px);
-  color: var(--accent);
-}
-
-/* 课程总览 */
-.group-block {
-  margin-top: 34px;
-}
-.group-block:first-of-type {
-  margin-top: 0;
-}
-.group-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.group-name {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--navy);
-}
-.group-count {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.group-line {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  align-self: center;
-}
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
-}
-.course-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 14px 18px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.course-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px -18px rgba(22, 35, 63, 0.4);
-}
-.course-cover .book {
-  transition: none;
-}
-.course-info {
-  padding: 0 4px;
-}
-.course-title {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-.course-desc {
-  margin: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.75;
-  color: #5a6373;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.course-meta {
-  font-size: 12px;
-  color: var(--muted);
-}
 
-/* 交互演示 */
-.demo-grid {
+/* ---------- 首屏 ---------- */
+.hero {
+  position: relative;
+}
+.hero-inner {
+  padding-top: 42px;
+  padding-bottom: 22px;
+  text-align: center;
+}
+.hero-plates {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
 }
-.demo-card {
-  display: flex;
-  flex-direction: column;
-  padding: 26px 24px 22px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--navy);
-  border-radius: 2px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.demo-card:hover {
-  border-top-color: var(--accent);
-  box-shadow: 0 14px 30px -20px rgba(22, 35, 63, 0.4);
-}
-.demo-tag {
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-}
-.demo-name {
-  margin: 8px 0 10px;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.demo-desc {
-  margin: 0 0 18px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: #4a5364;
-  flex: 1;
-}
-.demo-go {
-  font-size: 13.5px;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* CTA */
-.cta {
-  margin-top: 76px;
-  background: var(--navy);
-  color: #eef1f7;
-  padding: 46px 0;
-}
-.cta-inner {
+.plate {
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  flex-wrap: wrap;
+  justify-content: center;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03), 0 12px 30px -24px rgba(15, 26, 48, 0.28);
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
-.cta-title {
-  margin: 0 0 8px;
-  font-size: 28px;
-  font-weight: 700;
-  color: #f6f4ee;
+.plate:hover {
+  transform: translateY(-3px);
+  border-color: #b9c5d6;
+  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03), 0 22px 42px -26px rgba(15, 26, 48, 0.34);
 }
-.cta-sub {
+.hero-center {
+  padding: 34px 0 36px;
+}
+.hero-tagline {
   margin: 0;
-  font-size: 14.5px;
-  color: #b9c4d8;
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #111820;
 }
-.cta-actions {
+.hero-accent {
+  color: var(--accent);
+}
+.hero-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 26px;
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+  color: #4f5b6e;
+  transition: color 0.2s ease;
+}
+.hero-scroll:hover {
+  color: var(--ink);
+}
+.hero-scroll svg {
+  width: 15px;
+  height: 15px;
+  animation: nudge 2.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll svg { animation: none; }
+  .plate { transition: none; }
+}
+
+/* ---------- 功能段 ---------- */
+.feature {
+  padding: 84px 0 72px;
+}
+.feature.dark {
+  margin-top: 12px;
+  color: #e8edf5;
+  background-color: #0d1a30;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+}
+.feature + .feature.dark {
+  margin-top: 0;
+}
+.feature.dark:first-of-type {
+  margin-top: 0;
+}
+.feature-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 72px;
+  align-items: center;
+}
+.feature.reverse .feature-copy {
+  order: 2;
+}
+.feature.reverse .feature-visual {
+  order: 1;
+}
+.kicker-row {
   display: flex;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-.btn-light {
+.kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #6c7789;
+}
+.chip {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--accent);
+  background: #fdf4ea;
+  border: 1px solid #efd4b6;
+  border-radius: 4px;
+}
+.feature.dark .kicker {
+  color: #8fa0bd;
+}
+.feature.dark .chip {
+  color: #ffc37a;
+  background: rgba(200, 117, 31, 0.16);
+  border-color: rgba(255, 190, 110, 0.32);
+}
+.feature-title {
+  margin: 18px 0 16px;
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.feature.dark .feature-title {
+  color: #f4f7fc;
+}
+.feature-desc {
+  margin: 0 0 28px;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: #4e5a6d;
+}
+.feature.dark .feature-desc {
+  color: #b9c6da;
+}
+.feature-cta {
   display: inline-flex;
   align-items: center;
-  padding: 10px 22px;
-  background: #f6f4ee;
-  color: var(--navy);
-  border-radius: 3px;
+  gap: 8px;
+  padding: 13px 24px;
   font-size: 14.5px;
   font-weight: 600;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
-.btn-light:hover {
+.feature-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+.feature-cta:hover {
+  background: #000;
+  color: #fff;
+}
+.feature-cta:hover svg {
+  transform: translateX(3px);
+}
+.feature.dark .feature-cta {
+  background: #f4f7fc;
+  color: #0d1a30;
+}
+.feature.dark .feature-cta:hover {
   background: #fff;
-}
-.btn-outline-light {
-  display: inline-flex;
-  align-items: center;
-  padding: 10px 22px;
-  border: 1px solid rgba(238, 241, 247, 0.45);
-  color: #eef1f7;
-  border-radius: 3px;
-  font-size: 14.5px;
-}
-.btn-outline-light:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: #0d1a30;
 }
 
-@media (max-width: 960px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
+.feature-visual {
+  position: relative;
+  min-width: 0;
+}
+.shot-frame {
+  border: 1px solid #dde3ec;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 30px 70px -32px rgba(15, 26, 48, 0.38), 0 2px 6px rgba(15, 26, 48, 0.04);
+}
+.feature.dark .shot-frame {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #131f36;
+  box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.65);
+}
+.shot-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  object-position: top center;
+}
+.float-tag {
+  position: absolute;
+  left: -14px;
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #dde3ec;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px -12px rgba(15, 26, 48, 0.35);
+}
+.float-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.feature.reverse .float-tag {
+  left: auto;
+  right: -14px;
+}
+.feature.dark .float-tag {
+  color: #eef3fb;
+  background: #16243e;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+}
+
+.feature-points {
+  max-width: 1200px;
+  margin: 44px auto 0;
+  padding: 28px 40px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  border-top: 1px solid rgba(15, 26, 48, 0.09);
+}
+.feature.dark .feature-points {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+.point {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.point-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #dce2ea;
+  border-radius: 9px;
+  box-shadow: 0 1px 0 rgba(15, 26, 48, 0.03);
+}
+.point-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.point-label {
+  font-size: 14.5px;
+  color: #344052;
+}
+.feature.dark .point-icon {
+  color: #ffc37a;
+  background: #15233c;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+.feature.dark .point-label {
+  color: #dbe4f3;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+  .feature-inner {
+    gap: 44px;
   }
-  .hero-books {
-    height: 360px;
-    max-width: 460px;
-    margin: 0 auto;
-    width: 100%;
-  }
-  .stack-book {
-    width: 190px;
-  }
-  .stack-c {
-    margin-left: -95px;
-  }
-  .course-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .lib-grid {
-    grid-template-columns: 1fr;
-  }
-  .demo-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .feature-points {
+    gap: 16px;
   }
 }
-@media (max-width: 760px) {
-  .hero {
-    padding: 34px 0 36px;
+@media (max-width: 820px) {
+  .hero-inner {
+    padding-top: 26px;
   }
-  .hero-title {
-    font-size: 32px;
-    margin: 10px 0 14px;
-  }
-  .hero-sub {
-    font-size: 15px;
-    margin-bottom: 20px;
-  }
-  .hero-books {
-    height: 290px;
-  }
-  .stack-book {
-    width: 150px;
-  }
-  .stack-c {
-    margin-left: -75px;
-    top: 20px;
-  }
-  .stack-l,
-  .stack-r {
-    top: 56px;
-  }
-  .stat-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .stat {
-    border-left: 0;
-    padding: 16px 4px;
-  }
-  .stat-num {
-    font-size: 28px;
-  }
-  .band {
-    padding-top: 44px;
-  }
-  .band-tint {
-    margin-top: 44px;
-    padding: 40px 0 46px;
-  }
-  .band-title {
-    font-size: 25px;
-  }
-  .course-grid {
-    grid-template-columns: 1fr 1fr;
+  .hero-plates {
     gap: 12px;
   }
-  .course-card {
-    padding: 10px 10px 12px;
-    gap: 8px;
+  .plate {
+    border-radius: 6px;
   }
-  .course-title {
-    font-size: 16px;
+  .hero-center {
+    padding: 26px 0 28px;
   }
-  .course-desc {
-    display: none;
+  .hero-scroll {
+    margin-top: 18px;
   }
-  .course-meta {
-    font-size: 11px;
-    line-height: 1.5;
+  .feature {
+    padding: 56px 0 48px;
   }
-  .cta {
-    margin-top: 48px;
-    padding: 32px 0;
+  .feature-inner {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 0 22px;
   }
-  .cta-title {
-    font-size: 22px;
+  .feature.reverse .feature-copy,
+  .feature.reverse .feature-visual {
+    order: 0;
+  }
+  .feature-title {
+    margin: 12px 0 12px;
+    font-size: 30px;
+  }
+  .feature-desc {
+    margin-bottom: 22px;
+    font-size: 14.5px;
+  }
+  .float-tag,
+  .feature.reverse .float-tag {
+    left: 14px;
+    right: auto;
+    bottom: 14px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .feature-points {
+    margin-top: 30px;
+    padding: 22px 22px 0;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .feature.dark {
+    background-size: 40px 40px;
+  }
+}
+@media (max-width: 520px) {
+  .hero-tagline {
+    font-size: 31px;
+  }
+  .hero-scroll {
+    font-size: 12.5px;
+  }
+  .feature-cta {
+    padding: 12px 20px;
   }
 }
 </style>
