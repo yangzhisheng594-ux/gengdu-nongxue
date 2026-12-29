@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作物生长阶段 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Soybean Crop Growth / Corn Crop Stages / Wheat Crop Stages”。每幅模型从左到右展示同一作物由苗期到成熟的四个生育时期；点击圆点或词条看各时期特征。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/soybean.js"></script>
+<script src="./vendor/models/cornstages.js"></script>
+<script src="./vendor/models/wheatstages.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.62,
+  "camDist": 1.95,
+  "baseY": 0,
+  "baseX": -0.12,
+  "defaultView": "obl",
+  "sway": 0.1,
+  "camY": 0.03,
+  "views": [
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.12,
+      "x": -0.14,
+      "auto": true
+    },
+    {
+      "id": "front",
+      "label": "正视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    }
+  ],
+  "rotY": 0,
+  "variants": [
+    {
+      "tab": "大豆",
+      "var": "AGR_MODEL_SOYBEAN",
+      "camDist": 1.62,
+      "name": "大豆",
+      "sub": "Glycine max · 豆科 · 生育时期",
+      "intro": "大豆从种子萌发到成熟经历出苗、幼苗生长、开花结荚、鼓粒成熟四个阶段。大豆是双子叶植物，种子无胚乳，子叶储藏营养。",
+      "parts": [
+        {
+          "id": "s1",
+          "label": "种子萌发",
+          "fx": 0.045,
+          "fy": 0.12,
+          "fz": 0.5,
+          "desc": "种子吸水膨胀，胚根突破种皮向下生长，胚轴伸长把子叶带出地面（子叶出土型萌发）。"
+        },
+        {
+          "id": "s2",
+          "label": "幼苗期",
+          "fx": 0.29,
+          "fy": 0.2,
+          "fz": 0.5,
+          "desc": "子叶展开变绿，第一对真叶（单叶）展开，根系形成根瘤，进入共生固氮。"
+        },
+        {
+          "id": "s3",
+          "label": "开花结荚期",
+          "fx": 0.58,
+          "fy": 0.45,
+          "fz": 0.5,
+          "desc": "现蕾开花、结荚，营养生长与生殖生长并进，是产量形成的关键期，需水肥最多。"
+        },
+        {
+          "id": "s4",
+          "label": "成熟期",
+          "fx": 0.853,
+          "fy": 0.55,
+          "fz": 0.5,
+          "desc": "叶片变黄脱落，豆荚变干，籽粒鼓圆成熟，可收获。"
+        }
+      ]
+    },
+    {
+      "tab": "玉米",
+      "var": "AGR_MODEL_CORNSTAGES",
+      "camDist": 3.05,
+      "name": "玉米",
+      "sub": "Zea mays · 禾本科 · 生育时期",
+      "intro": "玉米从苗期到成熟经历三叶期、拔节期、抽雄吐丝期、灌浆成熟期。玉米是单子叶植物，种子有胚乳。",
+      "parts": [
+        {
+          "id": "s1",
+          "label": "三叶期",
+          "fx": 0.05,
+          "fy": 0.12,
+          "fz": 0.5,
+          "desc": "出苗后长出三片可见叶，幼苗由胚乳营养转为自养，根系开始扩展。"
+        },
+        {
+          "id": "s2",
+          "label": "拔节期",
+          "fx": 0.28,
+          "fy": 0.12,
+          "fz": 0.5,
+          "desc": "茎节间开始伸长，生长加快，进入穗分化；需追施拔节肥。"
+        },
+        {
+          "id": "s3",
+          "label": "抽雄吐丝期",
+          "fx": 0.6,
+          "fy": 0.38,
+          "fz": 0.5,
+          "desc": "雄穗抽出散粉，雌穗吐丝受粉；此期对水分最敏感，是需水临界期。"
+        },
+        {
+          "id": "s4",
+          "label": "成熟期",
+          "fx": 0.88,
+          "fy": 0.62,
+          "fz": 0.5,
+          "desc": "籽粒灌浆后乳线消失、黑层出现，果穗成熟，可收获。"
+        }
+      ]
+    },
+    {
+      "tab": "小麦",
+      "var": "AGR_MODEL_WHEATSTAGES",
+      "camDist": 1.75,
+      "name": "小麦",
+      "sub": "Triticum aestivum · 禾本科 · 生育时期",
+      "intro": "小麦从出苗到成熟经历出苗、分蘖、拔节抽穗、开花灌浆成熟四个阶段。",
+      "parts": [
+        {
+          "id": "s1",
+          "label": "出苗期",
+          "fx": 0.05,
+          "fy": 0.1,
+          "fz": 0.5,
+          "desc": "种子萌发后第一片真叶露出地面并达到一定长度。"
+        },
+        {
+          "id": "s2",
+          "label": "分蘖期",
+          "fx": 0.28,
+          "fy": 0.18,
+          "fz": 0.5,
+          "desc": "茎基部分蘖节长出分蘖，形成有效分蘖；是决定穗数的关键时期。"
+        },
+        {
+          "id": "s3",
+          "label": "抽穗期",
+          "fx": 0.59,
+          "fy": 0.36,
+          "fz": 0.5,
+          "desc": "麦穗从旗叶鞘中抽出，随后开花授粉。"
+        },
+        {
+          "id": "s4",
+          "label": "成熟期",
+          "fx": 0.86,
+          "fy": 0.42,
+          "fz": 0.5,
+          "desc": "籽粒灌浆后进入蜡熟、完熟，植株变黄，可收获。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>

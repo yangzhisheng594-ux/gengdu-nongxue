@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奶牛外貌与体尺 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Holstein Cow”。点击「体尺测量」显示体高、体长、胸围三条测量示意线：体高＝鬐甲最高点到地面；体长＝肩端前缘到坐骨结节后缘；胸围＝肩胛后缘绕胸部一周。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/cow.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 3.05,
+  "baseY": -0.32,
+  "baseX": -0.06,
+  "defaultView": "obl",
+  "views": [
+    {
+      "id": "obl",
+      "label": "斜视",
+      "y": -0.32,
+      "x": -0.06,
+      "auto": true
+    },
+    {
+      "id": "side",
+      "label": "侧视",
+      "y": 0,
+      "x": 0,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "背视",
+      "y": 0,
+      "x": 1.25,
+      "auto": false
+    }
+  ],
+  "variants": [
+    {
+      "tab": "奶牛 · 外貌部位",
+      "var": "AGR_MODEL_COW",
+      "name": "奶牛",
+      "sub": "外貌部位与体尺 · 3D 模型",
+      "intro": "荷斯坦奶牛外貌鉴定重在乳用特征：头清秀、颈薄而长、胸部宽深、背腰平直、尻长宽平、乳房发达、四肢端正。体尺同样常用体高、体长、胸围三项。",
+      "parts": [
+        {
+          "id": "head",
+          "label": "头",
+          "fx": 0.15,
+          "fy": 0.75,
+          "fz": 0.72,
+          "desc": "乳用牛头清秀，额宽适中，鼻镜宽平；眼大有神，口角对称。"
+        },
+        {
+          "id": "ear",
+          "label": "耳",
+          "fx": 0.18,
+          "fy": 0.86,
+          "fz": 0.65,
+          "desc": "耳的大小、姿态与品种有关；荷斯坦奶牛耳中等大、灵活。"
+        },
+        {
+          "id": "neck",
+          "label": "颈",
+          "fx": 0.245,
+          "fy": 0.68,
+          "fz": 0.7,
+          "desc": "乳用牛颈薄而长，颈与肩结合良好；颈过厚是肉用倾向。"
+        },
+        {
+          "id": "withers",
+          "label": "鬐甲",
+          "fx": 0.36,
+          "fy": 0.84,
+          "fz": 0.7,
+          "desc": "颈背交界处，测量体高的骨性标志；乳用牛鬐甲宜略高、窄。"
+        },
+        {
+          "id": "back",
+          "label": "背腰",
+          "fx": 0.56,
+          "fy": 0.85,
+          "fz": 0.7,
+          "desc": "背腰要平直、宽窄适中，不能塌腰或弓背；背腰长则体躯容积大。"
+        },
+        {
+          "id": "rump",
+          "label": "尻",
+          "fx": 0.85,
+          "fy": 0.82,
+          "fz": 0.7,
+          "desc": "尻部要长、宽、平，坐骨结节高；尻长宽与产奶量及分娩有关。"
+        },
+        {
+          "id": "belly",
+          "label": "腹",
+          "fx": 0.6,
+          "fy": 0.37,
+          "fz": 0.78,
+          "desc": "腹大而不下垂（乳用牛腹腔容积大），腹线平直。"
+        },
+        {
+          "id": "udder",
+          "label": "乳房",
+          "fx": 0.7,
+          "fy": 0.24,
+          "fz": 0.74,
+          "desc": "乳房发达、前伸后延，四个乳区均匀，乳头大小适中；乳房是奶牛最重要的生产器官。"
+        },
+        {
+          "id": "tail",
+          "label": "尾",
+          "fx": 0.953,
+          "fy": 0.53,
+          "fz": 0.55,
+          "desc": "尾细长，尾帚到达飞节；尾巴灵活，用于驱赶蚊蝇。"
+        },
+        {
+          "id": "legs",
+          "label": "四肢",
+          "fx": 0.45,
+          "fy": 0.12,
+          "fz": 0.78,
+          "desc": "四肢要端正、结实，系部有力，蹄形正常；肢势不正影响利用年限。"
+        }
+      ],
+      "ruler": {
+        "height": {
+          "x": 0.36,
+          "top": 0.85,
+          "z": 0.93
+        },
+        "length": {
+          "x1": 0.17,
+          "y1": 0.62,
+          "x2": 0.925,
+          "y2": 0.57,
+          "z": 0.93
+        },
+        "girth": {
+          "x": 0.33,
+          "cy": 0.57,
+          "ry": 0.28,
+          "rz": 0.45
+        },
+        "legendTitle": "体高 · 体长 · 胸围",
+        "legend": [
+          {
+            "color": "#1f3159",
+            "text": "体高：鬐甲最高点→地面"
+          },
+          {
+            "color": "#c8751f",
+            "text": "体长：肩端前缘→坐骨结节后缘"
+          },
+          {
+            "color": "#2f7d5b",
+            "text": "胸围：绕胸一周"
+          }
+        ],
+        "tags": [
+          {
+            "cls": "h",
+            "text": "体高",
+            "x": 0.44,
+            "y": 0.91,
+            "z": 0.9
+          },
+          {
+            "cls": "l",
+            "text": "体长",
+            "x": 0.57,
+            "y": 1,
+            "z": 0.9
+          },
+          {
+            "cls": "c",
+            "text": "胸围",
+            "x": 0.06,
+            "y": 0.26,
+            "z": 0.9
+          }
+        ]
+      }
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>
