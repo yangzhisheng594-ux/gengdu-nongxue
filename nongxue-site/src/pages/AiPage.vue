@@ -23,6 +23,9 @@ for (const c of COURSES.knowledge) {
       .replace(/\*\*/g, '')
       .replace(/`/g, '')
       .replace(/\$/g, '')
+      // 去掉 LaTeX 命令和花括号：否则 \qquad、\frac 之类的宏会污染检索词与摘录
+      .replace(/\\[a-zA-Z]+/g, ' ')
+      .replace(/[{}]/g, ' ')
     const paras = plain.split(/\n{2,}/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => p.length > 8)
     index.push({
       slug: s.slug,
@@ -53,10 +56,12 @@ function search(q) {
     const title = doc.courseTitle + doc.secTitle
     for (const t of ts) if (title.includes(t)) titleScore += 3
     let best = { score: 0, text: '' }
+    // 多词查询至少命中 2 个二元词才算段落相关：单个偶然相同的二元词（如 \qquad 里的 qq）不应算命中
+    const need = ts.length > 1 ? 2 : 1
     for (const p of doc.paras) {
       let sc = 0
       for (const t of ts) if (p.includes(t)) sc += 1
-      if (sc > best.score) best = { score: sc, text: p }
+      if (sc >= need && sc > best.score) best = { score: sc, text: p }
     }
     const total = titleScore + best.score
     if (total > 0) scored.push({ doc, total, excerpt: best.text || doc.paras[0] || '' })

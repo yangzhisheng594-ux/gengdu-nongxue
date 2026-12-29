@@ -38,7 +38,7 @@ const CSS = `
     display: flex; align-items: center; justify-content: center; border-radius: 50%;
     background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
     border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
-    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease;
     font-variant-numeric: tabular-nums; line-height: 1;
   }
   .dot:hover { background: #c8751f; }

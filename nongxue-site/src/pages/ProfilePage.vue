@@ -81,8 +81,10 @@ function unstar(id) {
 
 function clearAll() {
   if (!window.confirm('确定清空本机保存的学习进度、收藏和最近学习记录吗？')) return
-  localStorage.removeItem('nongxue.progress.v1')
-  localStorage.removeItem('nongxue.recent.v1')
+  try {
+    localStorage.removeItem('nongxue.progress.v1')
+    localStorage.removeItem('nongxue.recent.v1')
+  } catch {}
   tick.value++
 }
 

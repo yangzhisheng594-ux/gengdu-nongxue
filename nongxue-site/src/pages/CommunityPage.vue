@@ -44,7 +44,18 @@ function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const arr = JSON.parse(raw)
-      if (Array.isArray(arr) && arr.length) return arr
+      if (Array.isArray(arr) && arr.length) {
+        // 过滤掉被改坏的旧数据，避免渲染时读 p.link.to / p.likes 崩掉
+        const clean = arr.filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && typeof p.author === 'string' && typeof p.text === 'string' && typeof p.time === 'string')
+          .map((p) => ({
+            ...p,
+            likes: Number.isFinite(p.likes) ? p.likes : 0,
+            liked: !!p.liked,
+            replies: Array.isArray(p.replies) ? p.replies.filter((r) => r && typeof r.author === 'string' && typeof r.text === 'string') : [],
+            link: p.link && typeof p.link === 'object' && typeof p.link.to === 'string' && typeof p.link.label === 'string' ? p.link : null
+          }))
+        if (clean.length) return clean
+      }
     }
   } catch {}
   return SEED.map((p) => ({ ...p }))

@@ -137,6 +137,7 @@ function readCount(c) {
 function firstLink(c) {
   const items = courseSections(c)
   const first = items.find((s) => !readSet.value.has(s.slug)) || items[0]
+  if (!first) return { path: route.path }
   return { path: route.path, query: { course: c.slug, section: first.slug } }
 }
 
