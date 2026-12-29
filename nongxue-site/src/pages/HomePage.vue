@@ -58,6 +58,7 @@ const specimens = [
 const features = [
   {
     kicker: 'KNOWLEDGE',
+    badge: '3D 标本',
     title: '交互讲义',
     to: '/knowledge',
     cta: '进入知识库',
@@ -69,6 +70,7 @@ const features = [
   },
   {
     kicker: 'CRAMMING',
+    badge: '一页一章',
     title: '考前速览',
     to: '/cramming',
     cta: '进入考前速览',
@@ -80,6 +82,7 @@ const features = [
   },
   {
     kicker: 'EXERCISES',
+    badge: '分层专题',
     title: '题型专题',
     to: '/exercises',
     cta: '进入习题库',
@@ -91,6 +94,7 @@ const features = [
   },
   {
     kicker: 'AI TUTOR',
+    badge: '出处直达',
     title: 'AI 伴学',
     to: '/ai',
     cta: '打开 AI 伴学',
@@ -102,6 +106,7 @@ const features = [
   },
   {
     kicker: 'EXAM BUILDER',
+    badge: '自由组卷',
     title: '智能组卷',
     to: '/exam',
     cta: '打开智能组卷',
@@ -197,8 +202,9 @@ function scrollToFeatures() {
           <div class="feature-copy">
             <div class="kicker-row">
               <span class="kicker">{{ f.kicker }}</span>
+              <span class="badge">{{ f.badge }}</span>
             </div>
-            <h2 class="feature-title serif">{{ f.title }}</h2>
+            <h2 class="feature-title">{{ f.title }}</h2>
             <RouterLink :to="f.to" class="feature-cta">
               {{ f.cta }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -575,7 +581,7 @@ function scrollToFeatures() {
 
 /* ---------- 功能段 ---------- */
 .feature {
-  padding: 88px 0 74px;
+  padding: 78px 0 66px;
 }
 .feature.dark {
   color: #e8edf5;
@@ -587,16 +593,16 @@ function scrollToFeatures() {
   background-position: -1px -1px;
 }
 .feature-inner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 40px;
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(40px, 6vw, 84px);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(44px, 5vw, 72px);
   align-items: center;
 }
 .feature.reverse .feature-inner {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
 }
 .feature.reverse .feature-copy {
   order: 2;
@@ -608,24 +614,43 @@ function scrollToFeatures() {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 20px;
 }
 .kicker {
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--accent);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #a25e12;
+  background: rgba(200, 117, 31, 0.13);
+  border-radius: 2px;
 }
 .feature.dark .kicker {
   color: #dd9a56;
 }
+.feature.dark .badge {
+  color: #e8b077;
+  background: rgba(221, 154, 86, 0.16);
+}
 .feature-title {
-  margin: 16px 0 28px;
-  font-size: clamp(30px, 3.3vw, 43px);
+  margin: 0 0 28px;
+  font-family: var(--sans);
+  font-size: clamp(42px, 4.2vw, 60px);
   font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
   color: var(--ink);
+  white-space: nowrap;
 }
 .feature.dark .feature-title {
   color: #f5f8fd;
@@ -633,9 +658,10 @@ function scrollToFeatures() {
 .feature-cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 20px;
-  font-size: 14px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 16px;
   font-weight: 600;
   color: #fbf8f2;
   background: var(--ink);
@@ -643,8 +669,8 @@ function scrollToFeatures() {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .feature-cta svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   transition: transform 0.2s ease;
 }
 .feature-cta:hover {
@@ -691,8 +717,8 @@ function scrollToFeatures() {
 }
 
 .feature-points {
-  max-width: 1200px;
-  margin: 44px auto 0;
+  max-width: 1280px;
+  margin: 36px auto 0;
   padding: 26px 40px 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -700,8 +726,8 @@ function scrollToFeatures() {
 }
 .point {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 14px;
   padding: 0 24px;
   min-width: 0;
   border-left: 1px solid rgba(18, 32, 58, 0.12);
@@ -712,15 +738,23 @@ function scrollToFeatures() {
 }
 .point-num {
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--accent);
+  background: #fffdf8;
+  border: 1px solid rgba(18, 32, 58, 0.18);
+  border-radius: 2px;
 }
 .point-label {
-  font-size: 14px;
-  color: #3a4558;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
   letter-spacing: 0.01em;
 }
 .feature.dark .feature-points {
@@ -730,10 +764,13 @@ function scrollToFeatures() {
   border-left-color: rgba(255, 255, 255, 0.13);
 }
 .feature.dark .point-num {
-  color: #dd9a56;
+  color: #e5a363;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 .feature.dark .point-label {
-  color: #d6dfee;
+  font-weight: 600;
+  color: #e3eaf5;
 }
 
 /* ---------- 响应式 ---------- */
@@ -886,7 +923,15 @@ function scrollToFeatures() {
     padding-bottom: 16px;
   }
   .feature-title {
-    font-size: 28px;
+    font-size: 40px;
+  }
+  .feature-cta {
+    min-height: 46px;
+    padding: 11px 22px;
+    font-size: 15.5px;
+  }
+  .point-label {
+    font-size: 15.5px;
   }
 }
 @media (max-width: 380px) {
