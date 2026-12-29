@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线粒体 3D 模型 · 交互演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #232830; font-size: 13.5px; line-height: 1.6; padding: 12px 14px 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 14px; align-items: start; }
+  .main { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab {
+    font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #d5dbe6; background: #fff; color: #1f3159; line-height: 1.5;
+  }
+  .tab:hover { border-color: #aab5c8; }
+  .tab.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .viewport {
+    position: relative; height: 344px; border: 1px solid #dfe4ec; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(120% 95% at 50% 38%, #ffffff 0%, #edf3f8 58%, #dde8f1 100%);
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #7c8597; font-size: 12.5px; letter-spacing: .04em; pointer-events: none;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none; }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .dot:hover { background: #c8751f; }
+  .dot.on { background: #c8751f; transform: scale(1.22); z-index: 3; }
+  .dot-tag {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: #1f3159; color: #fff; font-size: 11.5px; line-height: 1.4; padding: 2px 7px; border-radius: 3px;
+    pointer-events: none; display: none;
+  }
+  .dot.on .dot-tag { display: block; }
+  .rtag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1.4;
+    padding: 2px 7px; border-radius: 3px; pointer-events: none; color: #fff; display: block;
+  }
+  .rtag.h { background: #1f3159; }
+  .rtag.l { background: #c8751f; }
+  .rtag.c { background: #2f7d5b; }
+  .viewbar { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; align-items: center; }
+  #viewBtns { display: inline-flex; gap: 5px; }
+  .viewbar button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #cfd7e4; background: rgba(255, 255, 255, .88); color: #1f3159; line-height: 1.5;
+  }
+  .viewbar button:hover { border-color: #8ea0bd; }
+  .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .drag-tip {
+    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
+    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
+  }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
+  .sp-sub { font-size: 11px; color: #7c8597; }
+  .sp-intro { margin: 0; font-size: 12.5px; color: #3d4658; line-height: 1.7; }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part {
+    font-family: inherit; font-size: 12px; padding: 5px 2px; border-radius: 4px; cursor: pointer;
+    border: 1px solid #e2e5ea; background: #f6f8fb; color: #3d4658; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part:hover { border-color: #aab5c8; }
+  .part.on { background: #1f3159; border-color: #1f3159; color: #fff; }
+  .detail { border: 1px solid #e2e5ea; border-radius: 6px; padding: 9px 11px; background: #fbfaf6; min-height: 96px; }
+  .detail .k { font-size: 11px; color: #7c8597; }
+  .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
+  .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
+  @media (max-width: 620px) {
+    body { padding: 10px 12px 8px; }
+    .stage { grid-template-columns: 1fr; gap: 10px; }
+    .viewport { height: 240px; }
+    .panel { gap: 7px; }
+    .sp-name { font-size: 18px; }
+    .sp-intro { font-size: 12px; line-height: 1.55; }
+    .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .part { font-size: 11px; padding: 4px 1px; }
+    .d-desc { font-size: 11.5px; line-height: 1.55; }
+    .detail { min-height: 0; }
+    .drag-tip { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="main">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">3D 模型加载中…</div>
+      <div class="dots" id="dots"></div>
+      <div class="viewbar" id="viewbar">
+        <span id="viewBtns"></span>
+        <button id="btnRuler" style="display:none">体尺测量</button>
+        <button id="btnAuto" class="on">缓转</button>
+      </div>
+      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="sp-head"><span class="sp-name" id="spName">—</span><span class="sp-sub" id="spSub"></span></div>
+    <p class="sp-intro" id="spIntro">—</p>
+    <div class="part-grid" id="partGrid" aria-label="部位"></div>
+    <div class="detail">
+      <span class="k" id="dK">当前部位</span>
+      <div class="d-name" id="dName">—</div>
+      <p class="d-desc" id="dDesc">—</p>
+    </div>
+  </aside>
+</div>
+<p class="hint">写实 3D 模型（CC0 · Grab3D）“Mitochondria”，纵剖显示内膜折叠形成的嵴。点击序号圆点或右侧词条看各结构的位置与功能。</p>
+<script src="./vendor/three.bundle.js"></script>
+<script src="./vendor/models/mitochondria.js"></script>
+<script>window.AGR_PAGE = {
+  "normalize": 1.7,
+  "camDist": 2.95,
+  "baseY": -0.35,
+  "baseX": 0.9,
+  "defaultView": "front",
+  "views": [
+    {
+      "id": "front",
+      "label": "斜视",
+      "y": -0.45,
+      "x": 0.95,
+      "auto": true
+    },
+    {
+      "id": "top",
+      "label": "俯视",
+      "y": 0,
+      "x": 1.25,
+      "auto": false
+    },
+    {
+      "id": "side",
+      "label": "侧视",
+      "y": 0,
+      "x": 0.25,
+      "auto": true
+    }
+  ],
+  "sway": 0.2,
+  "rotY": 0,
+  "variants": [
+    {
+      "tab": "线粒体 · 结构",
+      "var": "AGR_MODEL_MITOCHONDRIA",
+      "name": "线粒体",
+      "sub": "结构 · 3D 模型",
+      "intro": "线粒体是有氧呼吸的主要场所，具双层膜；内膜向内折叠形成嵴，内膜上分布着与有氧呼吸有关的酶，基质中含有少量 DNA 和核糖体。",
+      "parts": [
+        {
+          "id": "outer",
+          "label": "外膜",
+          "fx": 0.61,
+          "fy": 0.647,
+          "fz": 0.99,
+          "desc": "平滑，通透性较大。"
+        },
+        {
+          "id": "inner",
+          "label": "内膜",
+          "fx": 0.447,
+          "fy": 0.88,
+          "fz": 0.6,
+          "desc": "向内折叠形成嵴，上面分布着有氧呼吸第三阶段所需的酶和 ATP 合酶。"
+        },
+        {
+          "id": "cristae",
+          "label": "嵴",
+          "fx": 0.364,
+          "fy": 0.663,
+          "fz": 0.41,
+          "desc": "内膜向内折叠形成的结构，大大增加了内膜面积，是附着有氧呼吸酶的场所。"
+        },
+        {
+          "id": "matrix",
+          "label": "基质",
+          "fx": 0.47,
+          "fy": 0.8,
+          "fz": 0.95,
+          "desc": "含有有氧呼吸第二阶段所需的酶、少量 DNA 和核糖体。"
+        },
+        {
+          "id": "inter",
+          "label": "膜间隙",
+          "fx": 0.114,
+          "fy": 0.89,
+          "fz": 0.47,
+          "desc": "内外膜之间的腔隙，H⁺ 在此积累形成跨膜浓度梯度。"
+        }
+      ]
+    }
+  ]
+};</script>
+<script src="./vendor/agri-viewer.js"></script>
+</body>
+</html>

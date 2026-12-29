@@ -11,13 +11,19 @@ const EST = {
   'photo-light-response.html': [373, 523],
   'mendel-ratio.html': [373, 523],
   'soil-triangle.html': [373, 523],
-  'fish-model.html': [455, 572],
-  'fish-atlas.html': [557, 647],
-  'seed-model.html': [455, 550],
-  'animal-cell.html': [455, 550],
-  'plant-cell.html': [455, 554],
-  'sheep-model.html': [455, 580],
-  'pig-model.html': [455, 580]
+  'fish-model.html': [451, 532],
+  'fish-atlas.html': [499, 648],
+  'crop-growth.html': [451, 499],
+  'animal-cell.html': [393, 492],
+  'plant-cell.html': [400, 492],
+  'chloroplast-model.html': [393, 492],
+  'mitochondria-model.html': [393, 492],
+  'membrane-model.html': [393, 510],
+  'sheep-model.html': [454, 542],
+  'cow-model.html': [454, 542],
+  'pig-model.html': [476, 542],
+  'chicken-model.html': [436, 542],
+  'duck-model.html': [393, 523]
 }
 const height = ref(420)
 

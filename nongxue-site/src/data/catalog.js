@@ -11,7 +11,7 @@ export const COURSES = {
       english: 'Agri Model Atlas',
       subtitle: '3D 交互模型与看图自测',
       audience: '农学类专业基础 / 认形态、记结构',
-      description: '把鱼类、种子、动植物细胞、绵羊、猪等做成可旋转、可剖切、带标注的 3D 交互模型，再配鱼类图鉴与看图自测，用来认形态、记结构。',
+      description: '把鱼类、作物生长、动植物细胞与细胞器、绵羊、猪、奶牛、鸡、鸭做成可旋转、可带标注的 3D 交互模型（CC0 写实模型），再配鱼类图鉴与看图自测，用来认形态、记结构。',
       group: '农学基础课',
       cover: { bg: '#d7e7ee', ink: '#173a4d', accent: '#c8751f', motif: 'fish' },
       chapters: [
@@ -38,10 +38,10 @@ export const COURSES = {
           num: '2', title: '植物与动物基础',
           sections: [
             {
-              num: '2.1', slug: 'seed-2-1', title: '种子结构 3D 模型', access: 'free',
+              num: '2.1', slug: 'growth-2-1', title: '作物生长阶段 3D 模型', access: 'free',
               subsections: [
-                { num: '2.1.1', title: '双子叶种子（大豆）' },
-                { num: '2.1.2', title: '单子叶籽粒（玉米）' }
+                { num: '2.1.1', title: '大豆的四个生育时期' },
+                { num: '2.1.2', title: '玉米与小麦的生育时期' }
               ]
             },
             {
@@ -57,11 +57,32 @@ export const COURSES = {
                 { num: '2.3.1', title: '植物细胞的亚显微结构' },
                 { num: '2.3.2', title: '动植物细胞的比较' }
               ]
+            },
+            {
+              num: '2.4', slug: 'chloroplast-2-4', title: '叶绿体 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.4.1', title: '叶绿体的结构' },
+                { num: '2.4.2', title: '光反应与暗反应的场所' }
+              ]
+            },
+            {
+              num: '2.5', slug: 'mitochondria-2-5', title: '线粒体 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.5.1', title: '线粒体的结构' },
+                { num: '2.5.2', title: '有氧呼吸的三个阶段与场所' }
+              ]
+            },
+            {
+              num: '2.6', slug: 'membrane-2-6', title: '细胞膜流动镶嵌模型 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.6.1', title: '流动镶嵌模型的结构' },
+                { num: '2.6.2', title: '细胞膜的功能' }
+              ]
             }
           ]
         },
         {
-          num: '3', title: '畜牧绵羊',
+          num: '3', title: '畜牧家畜',
           sections: [
             {
               num: '3.1', slug: 'sheep-3-1', title: '绵羊外貌与体尺 3D 模型', access: 'free',
@@ -69,17 +90,38 @@ export const COURSES = {
                 { num: '3.1.1', title: '外貌部位与鉴定要点' },
                 { num: '3.1.2', title: '体高、体长、胸围测量' }
               ]
+            },
+            {
+              num: '3.2', slug: 'cow-3-2', title: '奶牛外貌与体尺 3D 模型', access: 'free',
+              subsections: [
+                { num: '3.2.1', title: '乳用牛外貌部位与鉴定要点' },
+                { num: '3.2.2', title: '体高、体长、胸围测量' }
+              ]
+            },
+            {
+              num: '3.3', slug: 'pig-3-3', title: '猪外貌与体尺 3D 模型', access: 'free',
+              subsections: [
+                { num: '3.3.1', title: '外貌部位与鉴定要点' },
+                { num: '3.3.2', title: '体尺测量与生产应用' }
+              ]
             }
           ]
         },
         {
-          num: '4', title: '畜牧家畜',
+          num: '4', title: '家禽',
           sections: [
             {
-              num: '4.1', slug: 'pig-4-1', title: '猪外貌与体尺 3D 模型', access: 'free',
+              num: '4.1', slug: 'chicken-4-1', title: '鸡外貌部位 3D 模型', access: 'free',
               subsections: [
-                { num: '4.1.1', title: '外貌部位与鉴定要点' },
-                { num: '4.1.2', title: '体尺测量与生产应用' }
+                { num: '4.1.1', title: '鸡的外貌部位' },
+                { num: '4.1.2', title: '冠、肉髯与羽色' }
+              ]
+            },
+            {
+              num: '4.2', slug: 'duck-4-2', title: '鸭外貌部位 3D 模型', access: 'free',
+              subsections: [
+                { num: '4.2.1', title: '鸭的外貌部位' },
+                { num: '4.2.2', title: '绿头鸭的辨识特征' }
               ]
             }
           ]
