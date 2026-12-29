@@ -46,7 +46,7 @@ export function renderInline(text) {
     if (text.startsWith('**', i)) {
       const end = text.indexOf('**', i + 2)
       if (end > -1) {
-        out += '<strong>' + escapeHtml(text.slice(i + 2, end)) + '</strong>'
+        out += '<strong>' + renderInline(text.slice(i + 2, end).replace(/\*\*/g, '')) + '</strong>'
         i = end + 2
         continue
       }

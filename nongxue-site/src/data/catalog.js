@@ -11,7 +11,7 @@ export const COURSES = {
       english: 'Agri Model Atlas',
       subtitle: '3D 交互模型与看图自测',
       audience: '农学类专业基础 / 认形态、记结构',
-      description: '把鱼类、种子、动物细胞、绵羊等做成可旋转、可剖切、带标注的 3D 交互模型，再配鱼类图鉴与看图自测，用来认形态、记结构。',
+      description: '把鱼类、种子、动植物细胞、绵羊、猪等做成可旋转、可剖切、带标注的 3D 交互模型，再配鱼类图鉴与看图自测，用来认形态、记结构。',
       group: '农学基础课',
       cover: { bg: '#d7e7ee', ink: '#173a4d', accent: '#c8751f', motif: 'fish' },
       chapters: [
@@ -50,6 +50,13 @@ export const COURSES = {
                 { num: '2.2.1', title: '动物细胞的亚显微结构' },
                 { num: '2.2.2', title: '各细胞器的功能辨析' }
               ]
+            },
+            {
+              num: '2.3', slug: 'cell-2-3', title: '植物细胞 3D 模型', access: 'free',
+              subsections: [
+                { num: '2.3.1', title: '植物细胞的亚显微结构' },
+                { num: '2.3.2', title: '动植物细胞的比较' }
+              ]
             }
           ]
         },
@@ -61,6 +68,18 @@ export const COURSES = {
               subsections: [
                 { num: '3.1.1', title: '外貌部位与鉴定要点' },
                 { num: '3.1.2', title: '体高、体长、胸围测量' }
+              ]
+            }
+          ]
+        },
+        {
+          num: '4', title: '畜牧家畜',
+          sections: [
+            {
+              num: '4.1', slug: 'pig-4-1', title: '猪外貌与体尺 3D 模型', access: 'free',
+              subsections: [
+                { num: '4.1.1', title: '外貌部位与鉴定要点' },
+                { num: '4.1.2', title: '体尺测量与生产应用' }
               ]
             }
           ]

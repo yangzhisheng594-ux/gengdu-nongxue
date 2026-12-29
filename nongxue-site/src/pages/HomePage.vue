@@ -46,10 +46,12 @@ const demos = [
   { to: '/knowledge?course=model-atlas&section=fish-1-2', tag: '农科模型馆 1.2', name: '常见养殖鱼类图鉴', desc: '10 种华中常见养殖鱼的照片图鉴，看完直接进入看图自测。' },
   { to: '/knowledge?course=model-atlas&section=seed-2-1', tag: '农科模型馆 2.1', name: '种子结构 3D 模型', desc: '大豆与玉米籽粒纵剖模型，切换剖开/完整，点选种皮、子叶、胚乳、胚。' },
   { to: '/knowledge?course=model-atlas&section=cell-2-2', tag: '农科模型馆 2.2', name: '动物细胞 3D 模型', desc: '细胞膜可开合，点选细胞核、线粒体、内质网、高尔基体等 8 种结构。' },
+  { to: '/knowledge?course=model-atlas&section=cell-2-3', tag: '农科模型馆 2.3', name: '植物细胞 3D 模型', desc: '长方体细胞纵剖，点选细胞壁、细胞膜、液泡、叶绿体、线粒体等 9 种结构。' },
   { to: '/knowledge?course=model-atlas&section=sheep-3-1', tag: '农科模型馆 3.1', name: '绵羊外貌与体尺 3D 模型', desc: '点选 10 个外貌部位，一键切换体高、体长、胸围测量示意线。' },
+  { to: '/knowledge?course=model-atlas&section=pig-4-1', tag: '农科模型馆 4.1', name: '猪外貌与体尺 3D 模型', desc: '点选 10 个外貌部位，一键切换体高、体长、胸围测量示意线。' },
   { to: '/knowledge?course=plant-physiology&section=pp-2-1', tag: '植物生理学 2.1', name: '光响应曲线', desc: '拖动光强，观察净光合速率、光补偿点与光饱和点如何变化。' },
-  { to: '/knowledge?course=genetics&section=gen-1-1', tag: '遗传学 1.1', name: '孟德尔分离比模拟', desc: '设定杂合子自交代数与样本量，看 3:1 如何在随机中逼近。' },
-  { to: '/knowledge?course=soil-fertilizer&section=soil-1-1', tag: '土壤肥料学 1.1', name: '土壤质地三角图', desc: '输入砂粒、粉粒、黏粒含量，自动落点并读出质地类型。' }
+  { to: '/knowledge?course=genetics&section=gen-1-1', tag: '遗传学 1.1', name: '孟德尔分离比模拟', desc: '拖动样本量 N，看 3:1 如何在随机中逼近。' },
+  { to: '/knowledge?course=soil-fertilizer&section=soil-1-1', tag: '土壤肥料学 1.1', name: '土壤质地三角图', desc: '拖动砂粒、黏粒含量，自动落点并读出质地类型。' }
 ]
 const demoCount = demos.length
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { COURSES, flattenCourse } from '../data/catalog'
 import { getRaw } from '../content'
 import { parseTemplate } from '../lib/parser'
@@ -63,6 +63,18 @@ const paperRef = ref(null)
 
 const pool = computed(() => (scope.value === 'all' ? bank : bank.filter((it) => it.course === scope.value)))
 const maxCount = computed(() => pool.value.length)
+const countOptions = computed(() => {
+  const opts = [5, 10, 15].filter((n) => n < maxCount.value)
+  if (maxCount.value > 0) opts.push(maxCount.value)
+  return opts
+})
+watch(maxCount, (m) => {
+  const valid = [5, 10, 15].filter((n) => n < m).concat(m > 0 ? [m] : [])
+  if (valid.length && !valid.includes(count.value)) {
+    const lower = valid.filter((n) => n <= count.value)
+    count.value = lower.length ? Math.max(...lower) : valid[0]
+  }
+})
 
 function shuffle(arr) {
   const a = [...arr]
@@ -128,10 +140,7 @@ function solutionHtml(sol) {
       <label class="field field-narrow">
         <span class="field-label">题量</span>
         <select v-model.number="count" class="field-input">
-          <option :value="5">5 题</option>
-          <option :value="10">10 题</option>
-          <option :value="15">15 题</option>
-          <option :value="maxCount">全部（{{ maxCount }} 题）</option>
+          <option v-for="n in countOptions" :key="n" :value="n">{{ n === maxCount ? '全部（' + maxCount + ' 题）' : n + ' 题' }}</option>
         </select>
       </label>
       <button class="btn-dark exam-go" @click="generate">生成试卷</button>
@@ -157,7 +166,8 @@ function solutionHtml(sol) {
           <span v-if="it.problem.level" class="tpl-chip level">{{ it.problem.level }}</span>
           <span v-if="it.problem.tag" class="tpl-chip tag">{{ it.problem.tag }}</span>
         </div>
-        <div class="q-body" v-html="body(it.problem.text)"></div>
+        <div v-if="it.problem.text" class="q-body" v-html="body(it.problem.text)"></div>
+        <div v-else class="q-body q-body-missing">题干缺失，请回讲义查看本节例题。</div>
         <div class="q-actions">
           <button class="btn-ghost q-btn" @click="toggle(it.key)">{{ shown[it.key] ? '收起答案' : '查看答案' }}</button>
           <RouterLink

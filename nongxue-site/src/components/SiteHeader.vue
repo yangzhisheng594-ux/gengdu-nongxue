@@ -15,7 +15,8 @@ const links = [
 const activeKey = computed(() => {
   const p = route.path
   if (['/knowledge', '/exercises', '/cramming'].includes(p)) return 'knowledge'
-  if (p === '/ai' || p === '/exam') return 'ai'
+  if (p === '/ai') return 'ai'
+  if (p === '/exam') return ''
   if (p === '/community') return 'community'
   if (p === '/profile') return 'profile'
   return 'home'

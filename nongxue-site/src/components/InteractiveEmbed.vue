@@ -6,6 +6,19 @@ const props = defineProps({
 })
 
 const frameRef = ref(null)
+// 各交互页实测高度 [桌面, 移动] 作为初值，避免 load 后尺寸突变（R10）
+const EST = {
+  'photo-light-response.html': [373, 523],
+  'mendel-ratio.html': [373, 523],
+  'soil-triangle.html': [373, 523],
+  'fish-model.html': [455, 572],
+  'fish-atlas.html': [557, 647],
+  'seed-model.html': [455, 550],
+  'animal-cell.html': [455, 550],
+  'plant-cell.html': [455, 554],
+  'sheep-model.html': [455, 580],
+  'pig-model.html': [455, 580]
+}
 const height = ref(420)
 
 const src = computed(() => {
@@ -14,6 +27,12 @@ const src = computed(() => {
   if (/^(https?:)?\//.test(s)) return s
   return './' + s.replace(/^\.?\//, '')
 })
+
+if (typeof window !== 'undefined') {
+  const name = String(props.block.src || '').split('/').pop()
+  const pair = EST[name]
+  if (pair) height.value = window.matchMedia('(max-width: 620px)').matches ? pair[1] : pair[0]
+}
 
 function onMessage(e) {
   if (!frameRef.value || e.source !== frameRef.value.contentWindow) return

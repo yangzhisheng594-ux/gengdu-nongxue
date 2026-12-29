@@ -225,7 +225,7 @@ const shelfLink = computed(() => ({ path: route.path }))
       </div>
 
       <article class="paper">
-        <ContentBlocks v-if="raw" :source="raw" :uid="uid" />
+        <ContentBlocks v-if="raw" :key="uid" :source="raw" :uid="uid" />
         <div v-else class="paper-empty">
           <div class="serif paper-empty-title">{{ section.num }} {{ section.title }}</div>
           <p>这节讲义的正文正在整理中，先看看同课程的其它小节。</p>

@@ -35,6 +35,16 @@ export function parseTemplate(src) {
     }
     i++
   }
+  // R1：兼容「@容器行 + 下一块 @text 放正文」的旧写法：正文并入容器，原 @text 块留占位不渲染（保持块下标不变，收藏 id 不位移）
+  const CONTAINERS = ['def', 'theorem', 'lemma', 'corollary', 'note', 'problem']
+  for (let k = 0; k < blocks.length; k++) {
+    const b = blocks[k]
+    const next = blocks[k + 1]
+    if (CONTAINERS.includes(b.type) && !b.text && next && next.type === 'text') {
+      b.text = next.text
+      blocks[k + 1] = { type: 'merged' }
+    }
+  }
   return blocks
 }
 

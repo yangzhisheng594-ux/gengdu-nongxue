@@ -10,10 +10,20 @@ function safeParse(s, fallback) {
   }
 }
 
+function safeGet(key) {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
 export function loadProgress() {
-  if (typeof localStorage === 'undefined') return { read: [], starred: [] }
-  const p = safeParse(localStorage.getItem(KEY), { read: [], starred: [] })
-  return { read: p.read || [], starred: p.starred || [] }
+  const p = safeParse(safeGet(KEY), null)
+  const obj = p && typeof p === 'object' && !Array.isArray(p) ? p : {}
+  const read = Array.isArray(obj.read) ? obj.read.filter((x) => typeof x === 'string') : []
+  const starred = Array.isArray(obj.starred) ? obj.starred.filter((x) => typeof x === 'string') : []
+  return { read, starred }
 }
 
 function save(p) {
@@ -49,15 +59,17 @@ export function isStarred(id) {
 
 // 最近学习：{ library, course, section, title, courseTitle, ts }
 export function loadRecent() {
-  if (typeof localStorage === 'undefined') return []
-  return safeParse(localStorage.getItem(RECENT_KEY), [])
+  const list = safeParse(safeGet(RECENT_KEY), [])
+  if (!Array.isArray(list)) return []
+  return list.filter((x) => x && typeof x === 'object' && typeof x.section === 'string')
 }
 
 export function pushRecent(item) {
   const list = loadRecent().filter((x) => x.section !== item.section)
   list.unshift({ ...item, ts: Date.now() })
+  const clipped = list.slice(0, 6)
   try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)))
+    localStorage.setItem(RECENT_KEY, JSON.stringify(clipped))
   } catch {}
-  return list.slice(0, 6)
+  return clipped
 }

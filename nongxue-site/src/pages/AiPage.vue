@@ -14,7 +14,11 @@ for (const c of COURSES.knowledge) {
     if (!raw) continue
     const plain = raw
       .split('\n')
-      .map((l) => (l.startsWith('@') ? l.replace(/^@\w+\s*/, '').replace(/\|/g, ' ') : l))
+      .filter((l) => !/^\s*(src|scene|note|h)\s*[:：]/.test(l))
+      .map((l) => {
+        if (l.startsWith('@interactive')) return ''
+        return l.startsWith('@') ? l.replace(/^@\w+\s*/, '').replace(/\|/g, ' ') : l
+      })
       .join('\n')
       .replace(/\*\*/g, '')
       .replace(/`/g, '')
@@ -34,6 +38,7 @@ for (const c of COURSES.knowledge) {
 
 function terms(q) {
   const clean = q.replace(/[，。？！、；：,.?!;:\s"“”'‘’（）()【】\[\]《》<>]/g, '')
+  if (clean.length === 1) return [clean]
   const set = new Set()
   for (let i = 0; i < clean.length - 1; i++) set.add(clean.slice(i, i + 2))
   return [...set]
