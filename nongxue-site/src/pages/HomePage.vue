@@ -100,7 +100,7 @@ const features = [
     cta: '打开 AI 伴学',
     img: './home/ai.webp',
     alt: '耕读农学 AI 伴学对话与出处',
-    tone: 'dark',
+    tone: 'light',
     reverse: true,
     points: ['原文摘录', '出处直达', '离线可用']
   },
@@ -112,7 +112,7 @@ const features = [
     cta: '打开智能组卷',
     img: './home/exam.webp',
     alt: '耕读农学智能组卷生成的试卷与答案',
-    tone: 'dark',
+    tone: 'light',
     reverse: false,
     points: ['范围 / 题量自定', '答案随时展开', '每次都不一样']
   }
@@ -220,7 +220,7 @@ function scrollToFeatures() {
 
           <div class="feature-visual">
             <div class="shot-frame">
-              <img :src="f.img" :alt="f.alt" decoding="async" width="1200" height="825" />
+              <img :src="f.img" :alt="f.alt" decoding="async" width="1200" height="825" :class="{ 'img-crop': f.kicker === 'AI TUTOR' }" />
             </div>
           </div>
         </div>
@@ -597,8 +597,8 @@ function scrollToFeatures() {
   border: 1px solid rgba(18, 32, 58, 0.12);
   border-radius: 44px;
   corner-shape: squircle;
-  background: rgba(252, 250, 245, 0.9);
-  box-shadow: 0 24px 60px -48px rgba(18, 32, 58, 0.32);
+  background: #fffefc;
+  box-shadow: 0 24px 60px -48px rgba(18, 32, 58, 0.28);
 }
 .feature.dark {
   color: #e8edf5;
@@ -741,6 +741,9 @@ function scrollToFeatures() {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top center;
+}
+.shot-frame img.img-crop {
+  transform: scale(1.055);
 }
 
 .feature-points {
