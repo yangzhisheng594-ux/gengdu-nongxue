@@ -334,7 +334,9 @@ function scrollToFeatures() {
   letter-spacing: 0.02em;
   color: #fbf8f2;
   background: #101c30;
-  border-radius: 2px;
+  border-radius: 16px;
+  corner-shape: squircle;
+  box-shadow: 0 12px 24px -16px rgba(16, 28, 48, 0.6);
   transition: background 0.22s ease, transform 0.22s ease;
 }
 .hero-cta svg {
@@ -445,7 +447,9 @@ function scrollToFeatures() {
   overflow: hidden;
   background: #fcfbf7;
   border: 1px solid rgba(18, 32, 58, 0.16);
-  border-radius: 2px;
+  border-radius: 24px;
+  corner-shape: squircle;
+  box-shadow: 0 18px 36px -32px rgba(18, 32, 58, 0.28);
   transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
 }
 .specimen:hover {
@@ -580,8 +584,21 @@ function scrollToFeatures() {
 }
 
 /* ---------- 功能段 ---------- */
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 36px 0 72px;
+}
 .feature {
-  padding: 46px 0 42px;
+  width: min(1320px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 42px 46px;
+  border: 1px solid rgba(18, 32, 58, 0.12);
+  border-radius: 44px;
+  corner-shape: squircle;
+  background: rgba(252, 250, 245, 0.9);
+  box-shadow: 0 24px 60px -48px rgba(18, 32, 58, 0.32);
 }
 .feature.dark {
   color: #e8edf5;
@@ -591,15 +608,14 @@ function scrollToFeatures() {
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 48px 48px;
   background-position: -1px -1px;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 70px -50px rgba(0, 0, 0, 0.65);
 }
 .feature-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 40px;
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: clamp(44px, 5vw, 72px);
-  align-items: center;
+  gap: clamp(36px, 4vw, 60px);
+  align-items: stretch;
 }
 .feature.reverse .feature-inner {
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
@@ -610,11 +626,18 @@ function scrollToFeatures() {
 .feature.reverse .feature-visual {
   order: 1;
 }
+.feature-copy {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
 .kicker-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 .kicker {
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -626,14 +649,14 @@ function scrollToFeatures() {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: #a25e12;
   background: rgba(200, 117, 31, 0.13);
-  border-radius: 2px;
+  border-radius: 999px;
 }
 .feature.dark .kicker {
   color: #dd9a56;
@@ -643,11 +666,11 @@ function scrollToFeatures() {
   background: rgba(221, 154, 86, 0.16);
 }
 .feature-title {
-  margin: 0 0 28px;
+  margin: 0 0 30px;
   font-family: var(--sans);
-  font-size: clamp(42px, 4.2vw, 60px);
+  font-size: clamp(44px, 4.4vw, 64px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.14;
   letter-spacing: -0.02em;
   color: var(--ink);
   white-space: nowrap;
@@ -659,13 +682,15 @@ function scrollToFeatures() {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 12px 24px;
-  font-size: 16px;
+  min-height: 52px;
+  padding: 13px 26px;
+  font-size: 16.5px;
   font-weight: 600;
   color: #fbf8f2;
   background: var(--ink);
-  border-radius: 2px;
+  border-radius: 16px;
+  corner-shape: squircle;
+  box-shadow: 0 12px 24px -16px rgba(16, 28, 48, 0.6);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .feature-cta svg {
@@ -676,6 +701,7 @@ function scrollToFeatures() {
 .feature-cta:hover {
   background: #0b1424;
   color: #fbf8f2;
+  transform: translateY(-1px);
 }
 .feature-cta:hover svg {
   transform: translateX(3px);
@@ -690,35 +716,37 @@ function scrollToFeatures() {
 }
 .feature-visual {
   position: relative;
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
 .shot-frame {
-  border: 1px solid rgba(18, 32, 58, 0.16);
-  border-radius: 2px;
+  width: 100%;
+  border: 1px solid rgba(18, 32, 58, 0.14);
+  border-radius: 30px;
+  corner-shape: squircle;
   background: #fff;
   overflow: hidden;
-  outline: 1px solid rgba(18, 32, 58, 0.07);
-  outline-offset: 5px;
-  box-shadow: 0 16px 36px -30px rgba(18, 32, 58, 0.35);
+  box-shadow: 0 30px 54px -38px rgba(18, 32, 58, 0.42), 0 2px 6px rgba(18, 32, 58, 0.05);
 }
 .feature.dark .shot-frame {
   border-color: rgba(255, 255, 255, 0.16);
   background: #131f36;
-  outline-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 42px -32px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 34px 60px -40px rgba(0, 0, 0, 0.65);
 }
 .shot-frame img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top center;
 }
 
 .feature-points {
-  margin: 30px 0 0;
-  padding: 22px 0 0;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 24px 0 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -734,28 +762,26 @@ function scrollToFeatures() {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--accent);
   background: #fffdf8;
   border: 1px solid rgba(18, 32, 58, 0.18);
-  border-radius: 2px;
+  border-radius: 13px;
+  corner-shape: squircle;
 }
 .point-label {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: 0.01em;
 }
 .feature.dark .feature-points {
   border-top-color: rgba(255, 255, 255, 0.15);
-}
-.feature.dark .point {
-  border-left-color: rgba(255, 255, 255, 0.13);
 }
 .feature.dark .point-num {
   color: #e5a363;
@@ -778,8 +804,17 @@ function scrollToFeatures() {
   .stat + .stat {
     padding-left: 16px;
   }
+  .features {
+    gap: 22px;
+    padding: 28px 0 56px;
+  }
+  .feature {
+    width: calc(100% - 40px);
+    padding: 34px 34px;
+    border-radius: 38px;
+  }
   .feature-inner {
-    gap: 48px;
+    gap: 36px;
   }
 }
 @media (max-width: 860px) {
@@ -814,13 +849,19 @@ function scrollToFeatures() {
   .hero-foot {
     padding-bottom: 16px;
   }
+  .features {
+    gap: 20px;
+    padding: 24px 0 48px;
+  }
   .feature {
-    padding: 38px 0 34px;
+    width: calc(100% - 28px);
+    padding: 26px 24px;
+    border-radius: 30px;
   }
   .feature-inner {
     grid-template-columns: 1fr;
-    gap: 26px;
-    padding: 0 22px;
+    gap: 24px;
+    align-items: start;
   }
   .feature.reverse .feature-inner {
     grid-template-columns: 1fr;
@@ -828,6 +869,13 @@ function scrollToFeatures() {
   .feature.reverse .feature-copy,
   .feature.reverse .feature-visual {
     order: 0;
+  }
+  .feature-copy {
+    align-self: start;
+    width: 100%;
+  }
+  .shot-frame {
+    border-radius: 24px;
   }
   .feature-points {
     margin-top: 24px;
@@ -901,16 +949,30 @@ function scrollToFeatures() {
     justify-content: center;
     padding-bottom: 16px;
   }
+  .feature {
+    width: calc(100% - 20px);
+    padding: 22px 18px;
+    border-radius: 28px;
+  }
   .feature-title {
-    font-size: 40px;
+    font-size: 38px;
+    margin-bottom: 24px;
   }
   .feature-cta {
-    min-height: 46px;
-    padding: 11px 22px;
-    font-size: 15.5px;
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 16px;
+  }
+  .shot-frame {
+    border-radius: 20px;
+  }
+  .point-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
   }
   .point-label {
-    font-size: 15.5px;
+    font-size: 16px;
   }
 }
 @media (max-width: 380px) {
