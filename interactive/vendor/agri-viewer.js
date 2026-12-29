@@ -37,6 +37,8 @@
   function report() {
     try { parent.postMessage({ type: 'agr-embed-height', height: document.body.scrollHeight + 4 }, '*') } catch (e) {}
   }
+  // 面板文案/图例变化后（尤其移动端）高度会变，需重新上报，否则底部被 iframe 裁切
+  function reportSoon() { setTimeout(report, 30) }
 
   // —— WebGL 初始化 ——
   var renderer, scene, camera, pivot, pmrem
@@ -71,6 +73,27 @@
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    // autoFit 页面随视口比例重新取景，避免旋转屏幕/缩放窗口后模型被裁切
+    if (cfg.autoFit && pivot && pivot.children.length) {
+      var fv = VARIANTS[state.idx]
+      if (fv && !fv.camDist) {
+        camera.position.z = fitDistance(fv, pivot.children[0])
+        camera.updateMatrixWorld(true)
+      }
+    }
+  }
+
+  function fitDistance(v, inner) {
+    var dist = v.camDist || cfg.camDist || 3.05
+    if (cfg.autoFit && !v.camDist && inner && inner.userData && inner.userData.size) {
+      var s = inner.userData.size
+      var aspect = (viewport.clientWidth || 1) / (viewport.clientHeight || 1)
+      var half = Math.tan((cfg.fov || 30) * Math.PI / 360)
+      var spanW = Math.max(s.x, s.z) * 1.08
+      var need = Math.max(s.y, spanW / aspect) * 1.16
+      dist = need / (2 * half)
+    }
+    return dist
   }
 
   function decode(b64) {
@@ -149,7 +172,11 @@
       var el = document.createElement('div')
       el.className = 'dot' + (state.activePart === p.id ? ' on' : '')
       el.dataset.id = p.id
-      el.innerHTML = (i + 1) + '<span class="dot-tag">' + p.label + '</span>'
+      el.appendChild(document.createTextNode(String(i + 1)))
+      var tag = document.createElement('span')
+      tag.className = 'dot-tag'
+      tag.textContent = p.label
+      el.appendChild(tag)
       el.addEventListener('click', function (ev) { ev.stopPropagation(); selectPart(p.id) })
       dotsEl.appendChild(el)
       p._el = el
@@ -165,6 +192,7 @@
     Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
     if (part) { dK.textContent = '当前部位'; dName.textContent = part.label; dDesc.textContent = part.desc }
     else { resetDetail() }
+    reportSoon()
   }
 
   function resetDetail() {
@@ -190,6 +218,7 @@
     })
     resetDetail()
     if (btnRuler) btnRuler.style.display = v.ruler ? '' : 'none'
+    reportSoon()
   }
 
   function renderTabs() {
@@ -264,6 +293,7 @@
     dDesc.innerHTML = '<span class="legend">' + v.ruler.legend.map(function (x) {
       return '<span><i style="background:' + x.color + '"></i>' + x.text + '</span>'
     }).join('') + '</span>'
+    reportSoon()
   }
 
   function setRuler(on) {
@@ -344,6 +374,13 @@
     var v0 = VARIANTS[i]
     state.baseY = v0.baseY == null ? DEF_BASE_Y : v0.baseY
     state.baseX = v0.baseX == null ? DEF_BASE_X : v0.baseX
+    // 切模型即回到该模型的初始视角（否则停过「俯视」或拖动后切 tab 会沿用旧角度、视角按钮高亮也对不上）
+    state.tgtY = state.baseY
+    state.tgtX = state.baseX
+    state.auto = true
+    if (btnAuto) btnAuto.classList.add('on')
+    state.view = cfg.defaultView || ''
+    if (viewBtns) Array.prototype.forEach.call(viewBtns.children, function (b) { b.classList.toggle('on', b.dataset.view === state.view) })
     if (btnRuler) btnRuler.classList.remove('on')
     renderTabs()
     renderPanel()
@@ -364,28 +401,25 @@
         })
       } else {
         ;(v.parts || []).forEach(function (p) {
-          p._pos = frac(p.fx, p.fy, p.fz == null ? 0.5 : p.fz)
+          p._pos = frac(p.fx == null ? 0.5 : p.fx, p.fy == null ? 0.5 : p.fy, p.fz == null ? 0.5 : p.fz)
         })
       }
       makeDots(v)
       buildRuler(v)
       buildDebugGrid()
-      var dist = v.camDist || cfg.camDist || 3.05
-      if (cfg.autoFit && !v.camDist) {
-        // 按模型归一化后的包围盒与视口比例自动取景，避免高秆作物/横向多阶段被裁切
-        var s = inner.userData.size
-        var aspect = (viewport.clientWidth || 1) / (viewport.clientHeight || 1)
-        var half = Math.tan((cfg.fov || 30) * Math.PI / 360)
-        var spanW = Math.max(s.x, s.z) * 1.08
-        var need = Math.max(s.y, spanW / aspect) * 1.16
-        dist = need / (2 * half)
-      }
-      camera.position.z = dist
+      camera.position.z = fitDistance(v, inner)
       camera.updateMatrixWorld(true)
       loadingEl.style.display = 'none'
       report()
     }).catch(function (err) {
       if (token !== switching) return
+      // 失败时清掉旧模型/旧圆点，避免新标题配旧模型的错位状态
+      while (pivot.children.length) pivot.remove(pivot.children[0])
+      bounds = null
+      tagEls.forEach(function (el) { el.remove() })
+      tagEls = []
+      rulerGrp = null
+      if (dotsEl) dotsEl.innerHTML = ''
       loadingEl.style.display = 'flex'
       loadingEl.textContent = '模型加载失败：' + (err && err.message ? err.message : '未知错误')
     })
@@ -397,6 +431,9 @@
     state.view = v.id
     state.baseY = v.y || 0
     state.baseX = v.x || 0
+    // 立即把目标角设到所选视角：否则「俯视/背视」（auto:false）与拖动后点视角按钮都不会转动
+    state.tgtY = state.baseY
+    state.tgtX = state.baseX
     if (v.auto === false) { state.auto = false; btnAuto.classList.remove('on') }
     else if (v.auto === true) { state.auto = true; btnAuto.classList.add('on') }
     if (viewBtns) Array.prototype.forEach.call(viewBtns.children, function (b) { b.classList.toggle('on', b.dataset.view === v.id) })
@@ -447,20 +484,32 @@
   window.addEventListener('resize', function () { resize(); report() })
   window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
   window.addEventListener('beforeunload', function () { try { renderer && renderer.dispose() } catch (e) {} })
+  if (canvas) {
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault()
+      loadingEl.style.display = 'flex'
+      loadingEl.textContent = '3D 渲染上下文已丢失，请刷新页面重试'
+    }, false)
+  }
 
   // —— 渲染循环 ——
   var swayAmp = cfg.sway == null ? 0.34 : cfg.sway
   var swaySpeed = cfg.swaySpeed || 0.75
-  function tick() {
+  var lastT = 0
+  function tick(ts) {
     if (!renderer) return
     requestAnimationFrame(tick)
     if (document.hidden) return
-    var now = performance.now() / 1000
+    var nowMs = ts || performance.now()
+    var now = nowMs / 1000
+    // 缓动按时间而不是按帧：低帧率设备（大模型/软渲染）上视角切换不会变慢
+    var dt = lastT ? Math.min(0.1, (nowMs - lastT) / 1000) : 0.016
+    lastT = nowMs
     if (state.auto && !state.dragging) {
       state.tgtY = state.baseY + Math.sin(now * swaySpeed) * swayAmp
       state.tgtX = state.baseX
     }
-    var k = 0.12
+    var k = 1 - Math.pow(1 - 0.12, dt * 60)
     state.curY += (state.tgtY - state.curY) * k
     state.curX += (state.tgtX - state.curX) * k
     pivot.rotation.y = state.curY

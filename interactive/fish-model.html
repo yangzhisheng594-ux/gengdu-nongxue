@@ -40,7 +40,7 @@
     display: flex; align-items: center; justify-content: center; border-radius: 50%;
     background: rgba(31, 49, 89, .9); color: #fff; font-size: 11px; font-weight: 700;
     border: 2px solid rgba(255, 255, 255, .92); cursor: pointer; pointer-events: auto;
-    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease, transform .15s ease;
+    box-shadow: 0 2px 6px rgba(22, 35, 63, .28); transition: background .15s ease;
     font-variant-numeric: tabular-nums; line-height: 1;
   }
   .dot:hover { background: #c8751f; }
@@ -253,7 +253,11 @@
       var el = document.createElement('div')
       el.className = 'dot' + (state.activePart === p.id ? ' on' : '')
       el.dataset.id = p.id
-      el.innerHTML = (i + 1) + '<span class="dot-tag">' + p.label + '</span>'
+      el.appendChild(document.createTextNode(String(i + 1)))
+      var tag = document.createElement('span')
+      tag.className = 'dot-tag'
+      tag.textContent = p.label
+      el.appendChild(tag)
       el.addEventListener('click', function (ev) { ev.stopPropagation(); selectPart(p.id) })
       dotsEl.appendChild(el)
       p._el = el
@@ -268,6 +272,7 @@
     Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
     if (part) { dName.textContent = part.label; dDesc.textContent = part.desc }
     else { dName.textContent = '—'; dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。' }
+    report()
   }
 
   function renderPanel() {
@@ -301,9 +306,12 @@
   }
 
   function buildModel(key) {
-    if (parsed[key]) return parsed[key]
-    var b64 = window.FISH_MODELS[key]
-    var bin = atob(b64)
+    // 已加载过的模型也返回 Promise，否则第二次切回该鱼种时 switchSpecies 里 .then 会抛 TypeError
+    if (parsed[key]) return Promise.resolve(parsed[key])
+    var b64 = window.FISH_MODELS && window.FISH_MODELS[key]
+    if (!b64) return Promise.reject(new Error('模型数据未加载'))
+    var bin
+    try { bin = atob(b64) } catch (e) { return Promise.reject(e) }
     var buf = new Uint8Array(bin.length)
     for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i)
     var loader = new T.GLTFLoader()
@@ -335,6 +343,9 @@
         var box3 = new T.Box3().setFromObject(inner)
         var c3 = box3.getCenter(new T.Vector3())
         inner.position.sub(c3)
+        // 先存一份未挂到 pivot 的局部包围盒：挂到 pivot 后 setFromObject 会带上缓转旋转，锚点会被算歪
+        inner.updateMatrixWorld(true)
+        inner.userData.box = new T.Box3().setFromObject(inner)
         parsed[key] = inner
         resolve(inner)
       }, reject)
@@ -355,9 +366,8 @@
       if (token !== switching) return
       while (pivot.children.length) pivot.remove(pivot.children[0])
       pivot.add(inner)
-      // 依据当前包围盒算标注锚点
-      pivot.updateMatrixWorld(true)
-      var box = new T.Box3().setFromObject(pivot)
+      // 依据局部包围盒算标注锚点（不要对带旋转的 pivot 取包围盒，否则会二次旋转）
+      var box = inner.userData.box || new T.Box3().setFromObject(inner)
       var spec = SPECIES[key]
       spec.parts.forEach(function (p) {
         p._pos = new T.Vector3(
@@ -403,14 +413,19 @@
       Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (x) { x.classList.toggle('on', x === b) })
       state.baseY = v === 'obl' ? -0.55 : 0
       state.baseX = v === 'top' ? -1.25 : v === 'obl' ? -0.18 : 0
-      if (v !== 'side' && v !== 'obl') state.auto = false
+      // 「背视」停缓转，其余视角恢复缓转；并把目标角立即指向所选视角，否则按钮点了不动
+      state.auto = v !== 'top'
       btnAuto.classList.toggle('on', state.auto)
+      state.tgtY = state.baseY
+      state.tgtX = state.baseX
     })
   })
   // 双击复位侧视
   viewport.addEventListener('dblclick', function (e) {
     if (e.target.closest('.viewbar') || e.target.closest('.dot')) return
     state.baseY = 0; state.baseX = 0; state.tgtY = state.baseY; state.tgtX = state.baseX
+    state.auto = true
+    btnAuto.classList.add('on')
     state.view = 'side'
     Array.prototype.forEach.call(document.querySelectorAll('.viewbar button[data-view]'), function (x) { x.classList.toggle('on', x.dataset.view === 'side') })
   })
@@ -423,14 +438,23 @@
   window.addEventListener('resize', function () { resize(); report() })
   window.addEventListener('message', function (e) { if (e.data && e.data.type === 'agr-embed-init') report() })
   window.addEventListener('beforeunload', function () { try { renderer && renderer.dispose() } catch (e) {} })
+  canvas.addEventListener('webglcontextlost', function (e) {
+    e.preventDefault()
+    loadingEl.style.display = 'flex'
+    loadingEl.textContent = '3D 渲染上下文已丢失，请刷新页面重试'
+  }, false)
 
   // —— 渲染循环 ——
-  var clock = null
-  function tick() {
+  var lastT = 0
+  function tick(ts) {
     if (!renderer) return
     requestAnimationFrame(tick)
     if (document.hidden) return
-    var now = performance.now() / 1000
+    var nowMs = ts || performance.now()
+    var now = nowMs / 1000
+    // 缓动按时间而不是按帧：低帧率设备上视角切换不会变慢
+    var dt = lastT ? Math.min(0.1, (nowMs - lastT) / 1000) : 0.016
+    lastT = nowMs
     var sway = state.auto && !state.dragging ? Math.sin(now * 0.85) * 0.34 : 0
     // 非侧视的回正由 baseX/baseY 承担；拖动后保持在用户松手的方向附近
     if (state.auto && !state.dragging && !state.view) {
@@ -441,7 +465,7 @@
       state.tgtY = state.baseY + sway
       state.tgtX = state.baseX
     }
-    var k = 0.12
+    var k = 1 - Math.pow(1 - 0.12, dt * 60)
     state.curY += (state.tgtY - state.curY) * k
     state.curX += (state.tgtX - state.curX) * k
     pivot.rotation.y = state.curY
