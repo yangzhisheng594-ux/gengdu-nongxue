@@ -209,19 +209,19 @@ function scrollToFeatures() {
               {{ f.cta }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </RouterLink>
+
+            <div class="feature-points">
+              <div v-for="(p, pi) in f.points" :key="p" class="point">
+                <span class="point-num">{{ String(pi + 1).padStart(2, '0') }}</span>
+                <span class="point-label">{{ p }}</span>
+              </div>
+            </div>
           </div>
 
           <div class="feature-visual">
             <div class="shot-frame">
               <img :src="f.img" :alt="f.alt" decoding="async" width="1200" height="825" />
             </div>
-          </div>
-        </div>
-
-        <div class="feature-points">
-          <div v-for="(p, pi) in f.points" :key="p" class="point">
-            <span class="point-num">{{ String(pi + 1).padStart(2, '0') }}</span>
-            <span class="point-label">{{ p }}</span>
           </div>
         </div>
       </section>
@@ -581,7 +581,7 @@ function scrollToFeatures() {
 
 /* ---------- 功能段 ---------- */
 .feature {
-  padding: 78px 0 66px;
+  padding: 46px 0 42px;
 }
 .feature.dark {
   color: #e8edf5;
@@ -717,31 +717,25 @@ function scrollToFeatures() {
 }
 
 .feature-points {
-  max-width: 1280px;
-  margin: 36px auto 0;
-  padding: 26px 40px 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 30px 0 0;
+  padding: 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   border-top: 1px solid rgba(18, 32, 58, 0.16);
 }
 .point {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 24px;
   min-width: 0;
-  border-left: 1px solid rgba(18, 32, 58, 0.12);
-}
-.point:first-child {
-  padding-left: 0;
-  border-left: 0;
 }
 .point-num {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 12px;
   font-weight: 600;
@@ -821,11 +815,11 @@ function scrollToFeatures() {
     padding-bottom: 16px;
   }
   .feature {
-    padding: 60px 0 52px;
+    padding: 38px 0 34px;
   }
   .feature-inner {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 26px;
     padding: 0 22px;
   }
   .feature.reverse .feature-inner {
@@ -836,24 +830,9 @@ function scrollToFeatures() {
     order: 0;
   }
   .feature-points {
-    margin-top: 30px;
-    padding: 12px 22px 0;
-    grid-template-columns: 1fr;
-  }
-  .point {
-    padding: 12px 0;
-    border-left: 0;
-    border-top: 1px solid rgba(18, 32, 58, 0.09);
-  }
-  .point:first-child {
-    border-top: 0;
-  }
-  .feature.dark .point {
-    border-left: 0;
-    border-top-color: rgba(255, 255, 255, 0.12);
-  }
-  .feature.dark .point:first-child {
-    border-top: 0;
+    margin-top: 24px;
+    padding-top: 18px;
+    gap: 10px;
   }
   .feature.dark {
     background-size: 40px 40px;
