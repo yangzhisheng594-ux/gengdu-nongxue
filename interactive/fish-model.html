@@ -59,11 +59,7 @@
   }
   .viewbar button:hover { border-color: #8ea0bd; }
   .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
-  .drag-tip {
-    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
-    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
-  }
-
+  
   .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
@@ -81,7 +77,6 @@
   .detail .k { font-size: 11px; color: #7c8597; }
   .d-name { font-size: 15px; font-weight: 700; color: #1f3159; line-height: 1.4; margin-top: 1px; }
   .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
-  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
 
   @media (max-width: 620px) {
     body { padding: 10px 12px 8px; }
@@ -93,8 +88,6 @@
     .part-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .part { font-size: 11.5px; padding: 4px 2px; }
     .d-desc { font-size: 11.5px; line-height: 1.55; }
-    .drag-tip { display: none; }
-    .hint { display: none; }
   }
 </style>
 </head>
@@ -112,7 +105,6 @@
         <button data-view="obl">斜视</button>
         <button id="btnAuto" class="on">缓转</button>
       </div>
-      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
     </div>
   </div>
   <aside class="panel">
@@ -122,12 +114,10 @@
     <div class="detail">
       <span class="k">当前部位</span>
       <div class="d-name" id="dName">—</div>
-      <p class="d-desc" id="dDesc">点击上方词条或模型上的序号圆点，看各部位的位置与考点。</p>
+      <p class="d-desc" id="dDesc">—</p>
     </div>
   </aside>
 </div>
-<p class="hint">写实 3D 模型（CC0 · 3D Fish Pack）· 拖动旋转 · 双击复位</p>
-
 <script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>
 (function () {
@@ -270,7 +260,7 @@
     spec.parts.forEach(function (p) { if (p._el) p._el.classList.toggle('on', p.id === state.activePart) })
     Array.prototype.forEach.call(partGrid.children, function (b) { b.classList.toggle('on', b.dataset.id === state.activePart) })
     if (part) { dName.textContent = part.label; dDesc.textContent = part.desc }
-    else { dName.textContent = '—'; dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。' }
+    else { dName.textContent = '—'; dDesc.textContent = '—' }
     report()
   }
 
@@ -290,7 +280,7 @@
       partGrid.appendChild(b)
     })
     dName.textContent = '—'
-    dDesc.textContent = '点击上方词条或模型上的序号圆点，看各部位的位置与考点。'
+    dDesc.textContent = '—'
   }
 
   function renderTabs() {

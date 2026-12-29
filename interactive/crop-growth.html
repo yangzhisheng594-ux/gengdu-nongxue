@@ -64,10 +64,6 @@
   }
   .viewbar button:hover { border-color: #8ea0bd; }
   .viewbar button.on { background: #1f3159; border-color: #1f3159; color: #fff; }
-  .drag-tip {
-    position: absolute; right: 10px; bottom: 12px; font-size: 11px; color: #7c8597;
-    background: rgba(255, 255, 255, .78); padding: 2px 7px; border-radius: 3px; pointer-events: none;
-  }
   .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .sp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .sp-name { font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif; font-size: 22px; font-weight: 700; color: #16233f; line-height: 1.2; }
@@ -87,7 +83,6 @@
   .d-desc { margin: 3px 0 0; font-size: 12px; color: #4a5364; line-height: 1.68; }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #4a5364; }
   .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
-  .hint { margin: 9px 0 0; font-size: 11.5px; color: #7c8597; line-height: 1.6; }
   @media (max-width: 620px) {
     body { padding: 10px 12px 8px; }
     .stage { grid-template-columns: 1fr; gap: 10px; }
@@ -99,8 +94,6 @@
     .part { font-size: 11px; padding: 4px 1px; }
     .d-desc { font-size: 11.5px; line-height: 1.55; }
     .detail { min-height: 0; }
-    .drag-tip { display: none; }
-    .hint { display: none; }
   }
 </style>
 </head>
@@ -117,7 +110,6 @@
         <button id="btnRuler" style="display:none">体尺测量</button>
         <button id="btnAuto" class="on">缓转</button>
       </div>
-      <span class="drag-tip">拖动旋转 · 点圆点看标注</span>
     </div>
   </div>
   <aside class="panel">
@@ -131,7 +123,6 @@
     </div>
   </aside>
 </div>
-<p class="hint">写实 3D 模型（CC0 · Grab3D）· 拖动旋转 · 双击复位</p>
 <script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>window.AGR_PAGE = {
   "normalize": 1.62,
