@@ -16,7 +16,7 @@ await build({
   minify: true,
   format: 'iife',
   target: ['es2019'],
-  nodePaths: ['D:/zgy-build/aq/node_modules'],
+  nodePaths: ['D:/zgy-build/aq/node_modules', 'D:/zgy-build/gltf-tools/node_modules'],
   outfile: out,
   logLevel: 'info'
 })

@@ -103,56 +103,98 @@
     return buf.buffer
   }
 
+  function makeLoader() {
+    var loader = new T.GLTFLoader()
+    if (T.MeshoptDecoder && loader.setMeshoptDecoder) loader.setMeshoptDecoder(T.MeshoptDecoder)
+    return loader
+  }
+
   var parsed = {}
+  var scriptLoads = {}
+  function modelScriptName(v) {
+    if (v.script) return v.script
+    return String(v.var || '').replace(/^AGR_MODEL_/, '').toLowerCase()
+  }
+  // 按需加载模型脚本：首屏只请求当前模型，其余在空闲时后台预取
+  function ensureModelScript(v) {
+    if (window[v.var]) return Promise.resolve()
+    var name = modelScriptName(v)
+    if (!name) return Promise.reject(new Error('模型未配置脚本'))
+    if (scriptLoads[name]) return scriptLoads[name]
+    scriptLoads[name] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script')
+      s.src = './vendor/models/' + name + '.js?v=20261229'
+      s.async = true
+      s.onload = function () {
+        if (window[v.var]) resolve()
+        else { delete scriptLoads[name]; reject(new Error('模型数据缺失')) }
+      }
+      s.onerror = function () { delete scriptLoads[name]; reject(new Error('模型脚本加载失败，请检查网络')) }
+      document.head.appendChild(s)
+    })
+    return scriptLoads[name]
+  }
+
+  var prefetchScheduled = false
+  function prefetchOtherModels() {
+    if (prefetchScheduled) return
+    prefetchScheduled = true
+    VARIANTS.forEach(function (v, i) {
+      if (i !== state.idx) ensureModelScript(v).catch(function () {})
+    })
+  }
+
   function buildModel(i) {
     if (parsed[i]) return Promise.resolve(parsed[i])
     var v = VARIANTS[i]
-    var b64 = window[v.var]
-    if (!b64) return Promise.reject(new Error('模型数据未加载'))
-    var loader = new T.GLTFLoader()
-    return new Promise(function (resolve, reject) {
-      loader.parse(decode(b64), '', function (gltf) {
-        var model = gltf.scene
-        model.traverse(function (o) {
-          if (o.isMesh) {
-            o.frustumCulled = false
-            if (o.material) { o.material.envMapIntensity = 0.95; o.material.needsUpdate = true }
-          }
-        })
-        var box = new T.Box3().setFromObject(model)
-        var center = box.getCenter(new T.Vector3())
-        model.position.sub(center)
-        var inner = new T.Group()
-        inner.add(model)
-        inner.rotation.y = v.rotY == null ? ROT : v.rotY
-        var box2 = new T.Box3().setFromObject(inner)
-        var size2 = box2.getSize(new T.Vector3())
-        var len = Math.max(size2.x, size2.y, size2.z)
-        inner.scale.setScalar((v.normalize || NORM) / len)
-        var box3 = new T.Box3().setFromObject(inner)
-        var c3 = box3.getCenter(new T.Vector3())
-        inner.position.sub(c3)
-        // 局部包围盒（相对 pivot），用于按比例摆放标注
-        inner.updateMatrixWorld(true)
-        var localBox = new T.Box3().setFromObject(inner)
-        inner.userData.box = localBox
-        inner.userData.size = localBox.getSize(new T.Vector3())
-        // 自动锚点：把 *_stageN 节点的顶部中心记为第 N 个锚点（作物生育时期模型用）
-        if (v.autoStages) {
-          var anchors = {}
-          inner.traverse(function (o) {
-            var m = /_stage(\d+)$/i.exec(o.name || '')
-            if (m && o.isMesh) {
-              var nb = new T.Box3().setFromObject(o)
-              var nc = nb.getCenter(new T.Vector3())
-              anchors[+m[1]] = new T.Vector3(nc.x, nb.max.y, nc.z)
+    return ensureModelScript(v).then(function () {
+      var b64 = window[v.var]
+      if (!b64) throw new Error('模型数据未加载')
+      var loader = makeLoader()
+      return new Promise(function (resolve, reject) {
+        loader.parse(decode(b64), '', function (gltf) {
+          var model = gltf.scene
+          model.traverse(function (o) {
+            if (o.isMesh) {
+              o.frustumCulled = false
+              if (o.material) { o.material.envMapIntensity = 0.95; o.material.needsUpdate = true }
             }
           })
-          inner.userData.stageAnchors = anchors
-        }
-        parsed[i] = inner
-        resolve(inner)
-      }, reject)
+          var box = new T.Box3().setFromObject(model)
+          var center = box.getCenter(new T.Vector3())
+          model.position.sub(center)
+          var inner = new T.Group()
+          inner.add(model)
+          inner.rotation.y = v.rotY == null ? ROT : v.rotY
+          var box2 = new T.Box3().setFromObject(inner)
+          var size2 = box2.getSize(new T.Vector3())
+          var len = Math.max(size2.x, size2.y, size2.z)
+          inner.scale.setScalar((v.normalize || NORM) / len)
+          var box3 = new T.Box3().setFromObject(inner)
+          var c3 = box3.getCenter(new T.Vector3())
+          inner.position.sub(c3)
+          // 局部包围盒（相对 pivot），用于按比例摆放标注
+          inner.updateMatrixWorld(true)
+          var localBox = new T.Box3().setFromObject(inner)
+          inner.userData.box = localBox
+          inner.userData.size = localBox.getSize(new T.Vector3())
+          // 自动锚点：把 *_stageN 节点的顶部中心记为第 N 个锚点（作物生育时期模型用）
+          if (v.autoStages) {
+            var anchors = {}
+            inner.traverse(function (o) {
+              var m = /_stage(\d+)$/i.exec(o.name || '')
+              if (m && o.isMesh) {
+                var nb = new T.Box3().setFromObject(o)
+                var nc = nb.getCenter(new T.Vector3())
+                anchors[+m[1]] = new T.Vector3(nc.x, nb.max.y, nc.z)
+              }
+            })
+            inner.userData.stageAnchors = anchors
+          }
+          parsed[i] = inner
+          resolve(inner)
+        }, reject)
+      })
     })
   }
 
@@ -411,6 +453,8 @@
       camera.updateMatrixWorld(true)
       loadingEl.style.display = 'none'
       report()
+      // 首屏模型出来后再在后台预取其余模型，切换标签时免等待
+      if (!prefetchScheduled) setTimeout(prefetchOtherModels, 600)
     }).catch(function (err) {
       if (token !== switching) return
       // 失败时清掉旧模型/旧圆点，避免新标题配旧模型的错位状态

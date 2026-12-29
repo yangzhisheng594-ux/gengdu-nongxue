@@ -1,4 +1,4 @@
-// 把 src-assets/models/*.glb 打包成可被 file:// 页面加载的 base64 脚本（避免 fetch 在本地被 CORS 拦）
+// 把 src-assets/models/*.glb 拆成按鱼种独立的 base64 脚本（file:// 可加载，页面按需注入）
 // 用法：node scripts/pack-models.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const srcDir = path.join(root, 'src-assets', 'models')
-const out = path.join(root, 'public', 'interactive', 'vendor', 'fish-models.js')
+const outDir = path.join(root, 'public', 'interactive', 'vendor', 'models')
 
 const MAP = {
   koi: '06_koi.glb',
@@ -15,12 +15,15 @@ const MAP = {
   trout: '10_rainbow_trout.glb'
 }
 
-const data = {}
+fs.mkdirSync(outDir, { recursive: true })
 for (const [key, file] of Object.entries(MAP)) {
   const p = path.join(srcDir, file)
   if (!fs.existsSync(p)) throw new Error('missing ' + p)
-  data[key] = fs.readFileSync(p).toString('base64')
+  const b64 = fs.readFileSync(p).toString('base64')
+  const out = path.join(outDir, `fish-${key}.js`)
+  fs.writeFileSync(out, `window.FISH_MODEL_${key.toUpperCase()} = "${b64}";\n`)
+  console.log(`fish-${key}.js`, (fs.statSync(out).size / 1024).toFixed(0) + ' KB')
 }
-fs.mkdirSync(path.dirname(out), { recursive: true })
-fs.writeFileSync(out, 'window.FISH_MODELS=' + JSON.stringify(data) + ';\n')
-console.log('fish-models.js', (fs.statSync(out).size / 1024).toFixed(0) + ' KB')
+// 清理旧的合并包，避免部署残留
+const old = path.join(root, 'public', 'interactive', 'vendor', 'fish-models.js')
+if (fs.existsSync(old)) fs.rmSync(old)

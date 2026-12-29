@@ -36,7 +36,7 @@ const src = computed(() => {
   const s = String(props.block.src || '').trim()
   if (!s) return ''
   if (/^(https?:)?\//.test(s)) return s
-  return './' + s.replace(/^\.?\//, '')
+  return './' + s.replace(/^\.?\//, '') + '?v=20261229'
 })
 
 if (typeof window !== 'undefined') {

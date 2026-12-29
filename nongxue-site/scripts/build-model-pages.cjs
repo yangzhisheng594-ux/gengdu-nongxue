@@ -140,10 +140,9 @@ const HTML = (p) => `<!doctype html>
   </aside>
 </div>
 <p class="hint">${p.hint}</p>
-<script src="./vendor/three.bundle.js"></script>
-${p.scripts.map(s => `<script src="./vendor/models/${s}.js"></script>`).join('\n')}
+<script src="./vendor/three.bundle.js?v=20261229"></script>
 <script>window.AGR_PAGE = ${JSON.stringify(p.cfg, null, 2).replace(/</g, '\\u003c')};</script>
-<script src="./vendor/agri-viewer.js"></script>
+<script src="./vendor/agri-viewer.js?v=20261229"></script>
 </body>
 </html>
 `
@@ -715,7 +714,7 @@ const PAGES = [
     hint: '写实 3D 模型（CC0 · Grab3D）“Soybean Crop Growth / Corn Crop Stages / Wheat Crop Stages”。每幅模型从左到右展示同一作物由苗期到成熟的四个生育时期；点击圆点或词条看各时期特征。',
     scripts: ['soybean', 'cornstages', 'wheatstages'],
     cfg: {
-      normalize: 1.62, camDist: 1.95, baseY: 0.0, baseX: -0.12, defaultView: 'obl', sway: 0.1, camY: 0.03,
+      normalize: 1.62, autoFit: true, baseY: 0.0, baseX: -0.12, defaultView: 'obl', sway: 0.1, camY: 0.03,
       views: [
         { id: 'obl', label: '斜视', y: -0.12, x: -0.14, auto: true },
         { id: 'front', label: '正视', y: 0, x: 0, auto: true }
@@ -723,7 +722,7 @@ const PAGES = [
       rotY: 0,
       variants: [
         {
-          tab: '大豆', var: 'AGR_MODEL_SOYBEAN', camDist: 1.62, name: '大豆', sub: 'Glycine max · 豆科 · 生育时期',
+          tab: '大豆', var: 'AGR_MODEL_SOYBEAN', name: '大豆', sub: 'Glycine max · 豆科 · 生育时期',
           intro: '大豆从种子萌发到成熟经历出苗、幼苗生长、开花结荚、鼓粒成熟四个阶段。大豆是双子叶植物，种子无胚乳，子叶储藏营养。',
           parts: [
             { id: 's1', label: '种子萌发', fx: 0.045, fy: 0.12, fz: 0.5, desc: '种子吸水膨胀，胚根突破种皮向下生长，胚轴伸长把子叶带出地面（子叶出土型萌发）。' },
@@ -733,7 +732,7 @@ const PAGES = [
           ]
         },
         {
-          tab: '玉米', var: 'AGR_MODEL_CORNSTAGES', camDist: 3.05, name: '玉米', sub: 'Zea mays · 禾本科 · 生育时期',
+          tab: '玉米', var: 'AGR_MODEL_CORNSTAGES', name: '玉米', sub: 'Zea mays · 禾本科 · 生育时期',
           intro: '玉米从苗期到成熟经历三叶期、拔节期、抽雄吐丝期、灌浆成熟期。玉米是单子叶植物，种子有胚乳。',
           parts: [
             { id: 's1', label: '三叶期', fx: 0.05, fy: 0.12, fz: 0.5, desc: '出苗后长出三片可见叶，幼苗由胚乳营养转为自养，根系开始扩展。' },
@@ -743,7 +742,7 @@ const PAGES = [
           ]
         },
         {
-          tab: '小麦', var: 'AGR_MODEL_WHEATSTAGES', camDist: 1.75, name: '小麦', sub: 'Triticum aestivum · 禾本科 · 生育时期',
+          tab: '小麦', var: 'AGR_MODEL_WHEATSTAGES', name: '小麦', sub: 'Triticum aestivum · 禾本科 · 生育时期',
           intro: '小麦从出苗到成熟经历出苗、分蘖、拔节抽穗、开花灌浆成熟四个阶段。',
           parts: [
             { id: 's1', label: '出苗期', fx: 0.05, fy: 0.1, fz: 0.5, desc: '种子萌发后第一片真叶露出地面并达到一定长度。' },
@@ -837,6 +836,10 @@ const PAGES = [
 
 const outDir = path.join(__dirname, '..', 'public', 'interactive')
 for (const p of PAGES) {
+  // 每个模型补上脚本名（如 goat），页面不再阻塞加载全部模型，由 agri-viewer 按需注入脚本
+  ;(p.cfg.variants || []).forEach(v => {
+    if (!v.script) v.script = String(v.var || '').replace(/^AGR_MODEL_/, '').toLowerCase()
+  })
   fs.writeFileSync(path.join(outDir, p.file), HTML(p), 'utf8')
   console.log('wrote', p.file)
 }
