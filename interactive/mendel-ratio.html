@@ -33,7 +33,7 @@
   .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width 0.3s ease; }
   .bar-fill.dom { background: #1f3159; }
   .bar-fill.rec { background: #c8751f; }
-  .bar-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed rgba(255,255,255,0.9); }
+  .bar-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed rgba(22,35,63,0.55); }
   .bar-val { text-align: right; font-variant-numeric: tabular-nums; color: #1f3159; font-weight: 600; }
   .bar-val small { font-weight: 400; color: #7c8597; }
 
@@ -72,7 +72,7 @@
 
   <div class="bars">
     <div class="bar-row">
-      <span class="bar-label">本轮（N=<span id="lRoundN">200</span>）</span>
+      <span class="bar-label">本轮（N=<span id="lRoundN">200</span>）<em id="lRoundNote" style="font-style:normal;color:#c8751f"></em></span>
       <div class="bar-track">
         <div class="bar-fill dom" id="barDom" style="width:75%"></div>
         <div class="bar-mark" style="left:75%"></div>
@@ -113,7 +113,8 @@
   }
 
   function fmtRatio(a, b) {
-    if (!b) return '—'
+    if (!a && !b) return '—'
+    if (!b) return a + ' : 0'
     return (a / b).toFixed(2) + ' : 1'
   }
 
@@ -143,19 +144,20 @@
   sN.addEventListener('input', function () {
     N = Number(sN.value)
     document.getElementById('oN').textContent = N
-    document.getElementById('lRoundN').textContent = N
+    // 标签仍显示本轮实际样本量，提示新 N 需点「再模拟一次」才生效
+    document.getElementById('lRoundNote').textContent = ' · 点「再模拟一次」按 N=' + N + ' 抽'
   })
 
   document.getElementById('btnRun').addEventListener('click', function () {
     round = sample(N)
     total.dom += round.dom
     total.rec += round.rec
+    document.getElementById('lRoundNote').textContent = ''
     render()
     report()
   })
 
   document.getElementById('btnReset').addEventListener('click', function () {
-    round = { dom: 0, rec: 0 }
     total = { dom: 0, rec: 0 }
     render()
     report()
